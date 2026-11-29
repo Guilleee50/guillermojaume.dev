@@ -35,6 +35,7 @@ export const content = {
       location: 'Barcelona, España',
       openToWork: 'Open to work',
       downloadCV: 'Descargar CV',
+      cvHref: '/cv.pdf',
       contact: 'Contacto',
     },
     about: {
@@ -236,6 +237,7 @@ export const content = {
       location: 'Barcelona, Spain',
       openToWork: 'Open to work',
       downloadCV: 'Download CV',
+      cvHref: '/cv-en.pdf',
       contact: 'Contact',
     },
     about: {
