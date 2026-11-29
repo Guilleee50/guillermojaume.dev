@@ -41,8 +41,8 @@ export const content = {
       tag: '// sobre mí',
       title: 'Sobre mí',
       paragraphs: [
-        'Soy un <span class="text-zinc-100 font-medium">Técnico Superior en DAM</span> con experiencia real en desarrollo de software corporativo, actualmente especializándome en <span class="text-zinc-100 font-medium">Ciberseguridad</span>. He participado en proyectos de alta visibilidad como el <span class="text-zinc-100 font-medium">Mobile World Congress</span> y en sistemas críticos del sector sanitario.',
-        'Mi enfoque es diferenciador: traigo la perspectiva de desarrollador al mundo de la seguridad, lo que me permite entender y proteger infraestructuras, aplicaciones y entornos cloud de forma integral. Próximamente iniciaré el <span class="text-zinc-100 font-medium">Grado en Ingeniería Informática</span> en la UOC.',
+        'Soy un <span class="text-zinc-100 font-medium">Técnico Superior en DAM</span> con experiencia real en desarrollo de software corporativo y especializado en <span class="text-zinc-100 font-medium">Ciberseguridad</span>. He participado en proyectos de alta visibilidad como el <span class="text-zinc-100 font-medium">Mobile World Congress</span> y en sistemas críticos del sector sanitario.',
+        'Mi enfoque es diferenciador: traigo la perspectiva de desarrollador al mundo de la seguridad, lo que me permite entender y proteger infraestructuras, aplicaciones y entornos cloud de forma integral. Lo pongo en práctica en mi propio <span class="text-zinc-100 font-medium">homelab</span>, donde alojo mis webs y documento en el blog cómo lo aseguro y lo vigilo. Actualmente curso el <span class="text-zinc-100 font-medium">Grado en Ingeniería Informática</span> en la UOC.',
         'Busco mi primera oportunidad en el sector de la ciberseguridad, especialmente en roles donde pueda combinar mi base técnica en desarrollo con las capacidades ofensivas y defensivas que estoy adquiriendo.',
       ],
       info: [
@@ -80,22 +80,38 @@ export const content = {
     projects: {
       tag: '// proyectos',
       title: 'Proyectos',
+      linkLabels: {
+        github: 'Código en GitHub',
+        site: 'Ver la web',
+        post: 'Leer en el blog',
+      },
       items: [
+        {
+          name: 'Homelab',
+          description:
+            'Servidor casero con Debian que aloja mis webs sin abrir puertos en el router. SSH solo con clave, firewall y fail2ban, contenedores sin privilegios, acceso remoto por VPN y monitorización con alertas de seguridad (logins SSH, sudo fallido, baneos) a Discord. Documentado paso a paso en el blog.',
+          tech: ['Debian', 'Docker', 'Cloudflare Tunnel', 'Tailscale', 'Prometheus', 'Loki', 'Grafana'],
+          tags: ['Ciberseguridad', 'Infraestructura'],
+          links: [{ kind: 'post', href: '/blog/asegurando-mi-homelab' }],
+        },
         {
           name: 'Secure the Box',
           description:
             'Plataforma interactiva de entrenamiento SOC con mecánicas CTF. Autenticación de dos factores con TOTP y CAPTCHA, defensa anti-fuerza bruta, flags firmados con HMAC-SHA256, puntuación en tiempo real y leaderboard global.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Ciberseguridad', 'Full Stack'],
-          url: 'https://github.com/Guilleee50/secure-the-box-web',
+          links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
         },
         {
           name: 'Motobrief',
           description:
-            'Web de fichas técnicas, comparativas y guías de compra de motos. Permite consultar especificaciones completas, comparar dos modelos lado a lado y filtrar guías por tipo de carnet y categoría.',
-          tech: ['Astro', 'TypeScript', 'Python'],
+            '¿Llueve para ir en moto? Previsión de lluvia hora a hora en Barcelona con datos de Open-Meteo. Sin backend propio: nginx reenvía una consulta fija y la guarda en caché. Alojada en mi homelab.',
+          tech: ['Astro', 'TypeScript', 'nginx', 'Docker'],
           tags: ['Web'],
-          url: 'https://github.com/Guilleee50/motobrief',
+          links: [
+            { kind: 'site', href: 'https://motobrief.es' },
+            { kind: 'github', href: 'https://github.com/Guilleee50/motobrief.es' },
+          ],
         },
       ],
     },
@@ -103,6 +119,23 @@ export const content = {
       tag: '// habilidades',
       title: 'Habilidades Técnicas',
       items: [
+        {
+          title: 'Seguridad de Sistemas',
+          items: [
+            'Hardening de Linux: SSH, ufw, fail2ban',
+            'Actualizaciones automáticas y reinicios controlados',
+            'Contenedores con mínimo privilegio',
+            'Acceso remoto sin abrir puertos (Tailscale, Cloudflare Tunnel)',
+          ],
+        },
+        {
+          title: 'Monitorización & Detección',
+          items: [
+            'Métricas y logs con Prometheus, Loki y Grafana',
+            'Alertas de seguridad sobre logs (SSH, sudo, fail2ban)',
+            'Sondas externas y vigilancia del propio sistema de alertas',
+          ],
+        },
         {
           title: 'Desarrollo Seguro & DevSecOps',
           items: [
@@ -117,27 +150,16 @@ export const content = {
           items: [
             'OSINT pasivo y activo',
             'Análisis y explotación de vulnerabilidades web',
-            'Ataques MitM e intrusión en redes inalámbricas',
-            'Red Team / Blue Team',
-          ],
-        },
-        {
-          title: 'Respuesta a Incidentes & Forense',
-          items: [
-            'Contención y mitigación de incidentes',
-            'Análisis forense con cadena de custodia',
-            'Evidencias en Cloud, móviles e IoT',
           ],
         },
         {
           title: 'Desarrollo & Cloud',
-          items: ['Java · C# · Angular · Python', 'MySQL · MariaDB', 'AWS · Docker'],
+          items: ['Java · C# · Angular · Python · TypeScript', 'MySQL · MariaDB', 'AWS · Docker · nginx'],
         },
         {
           title: 'Normativa & Compliance',
           items: [
-            'ISO 27001 (SGSI) · ISO 22301',
-            'ENS · Directiva NIS · PIC',
+            'ISO 27001 (SGSI) · ENS · Directiva NIS',
             'RGPD y Privacidad por Diseño',
           ],
         },
@@ -154,14 +176,14 @@ export const content = {
         {
           degree: 'Grado en Ingeniería Informática',
           institution: 'Universitat Oberta de Catalunya (UOC)',
-          dates: 'Sep 2026',
-          status: 'upcoming' as const,
+          dates: 'Sep 2026 – actualidad',
+          status: 'current' as const,
         },
         {
           degree: 'Curso de Especialización en Ciberseguridad',
           institution: 'Institut Tecnològic Barcelona',
           dates: 'Sep 2025 – Jun 2026',
-          status: 'current' as const,
+          status: 'completed' as const,
         },
         {
           degree: 'Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
@@ -176,7 +198,7 @@ export const content = {
       title: 'Contacto',
       description:
         'Busco mi primera oportunidad en ciberseguridad. Si tienes un rol interesante o simplemente quieres hablar, escríbeme.',
-      footer: 'Diseñado y construido por Guillermo Jaume Murciano · Barcelona, 2025',
+      footer: 'Diseñado y construido por Guillermo Jaume Murciano · Barcelona',
     },
   },
 
@@ -220,8 +242,8 @@ export const content = {
       tag: '// about',
       title: 'About me',
       paragraphs: [
-        'I\'m a <span class="text-zinc-100 font-medium">Higher Technician in Multiplatform Application Development (DAM)</span> with proven experience in corporate software development, currently specializing in <span class="text-zinc-100 font-medium">Cybersecurity</span>. I\'ve participated in high-visibility projects such as the <span class="text-zinc-100 font-medium">Mobile World Congress</span> and in critical healthcare systems.',
-        'My approach is distinctive: I bring a developer\'s perspective to the security world, allowing me to understand and protect infrastructure, applications, and cloud environments comprehensively. I\'ll soon be starting a <span class="text-zinc-100 font-medium">Computer Engineering degree</span> at UOC.',
+        'I\'m a <span class="text-zinc-100 font-medium">Higher Technician in Multiplatform Application Development (DAM)</span> with proven experience in corporate software development and specialized in <span class="text-zinc-100 font-medium">Cybersecurity</span>. I\'ve participated in high-visibility projects such as the <span class="text-zinc-100 font-medium">Mobile World Congress</span> and in critical healthcare systems.',
+        'My approach is distinctive: I bring a developer\'s perspective to the security world, allowing me to understand and protect infrastructure, applications, and cloud environments comprehensively. I put it into practice in my own <span class="text-zinc-100 font-medium">homelab</span>, where I host my websites and document on the blog how I secure and monitor it. I\'m currently studying a <span class="text-zinc-100 font-medium">Computer Engineering degree</span> at UOC.',
         "I'm looking for my first opportunity in cybersecurity, particularly in roles where I can combine my technical development background with the offensive and defensive skills I'm building.",
       ],
       info: [
@@ -259,22 +281,38 @@ export const content = {
     projects: {
       tag: '// projects',
       title: 'Projects',
+      linkLabels: {
+        github: 'Code on GitHub',
+        site: 'Visit the website',
+        post: 'Read on the blog (in Spanish)',
+      },
       items: [
+        {
+          name: 'Homelab',
+          description:
+            'Home server running Debian that hosts my websites without opening any ports on the router. Key-only SSH, firewall and fail2ban, unprivileged containers, remote access over VPN, and monitoring with security alerts (SSH logins, failed sudo, bans) sent to Discord. Documented step by step on the blog.',
+          tech: ['Debian', 'Docker', 'Cloudflare Tunnel', 'Tailscale', 'Prometheus', 'Loki', 'Grafana'],
+          tags: ['Cybersecurity', 'Infrastructure'],
+          links: [{ kind: 'post', href: '/blog/asegurando-mi-homelab' }],
+        },
         {
           name: 'Secure the Box',
           description:
             'Interactive SOC training platform with CTF mechanics. Two-factor authentication with TOTP and CAPTCHA, brute-force defense, HMAC-SHA256 signed flags, real-time scoring, and a global leaderboard.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Cybersecurity', 'Full Stack'],
-          url: 'https://github.com/Guilleee50/secure-the-box-web',
+          links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
         },
         {
           name: 'Motobrief',
           description:
-            'Website featuring motorcycle technical specs, side-by-side comparisons, and buying guides. Browse full specifications, compare two models, and filter guides by license type and category.',
-          tech: ['Astro', 'TypeScript', 'Python'],
+            'Is it going to rain on my ride? Hour-by-hour rain forecast for Barcelona using Open-Meteo data. No backend of its own: nginx forwards a fixed query and caches it. Hosted on my homelab.',
+          tech: ['Astro', 'TypeScript', 'nginx', 'Docker'],
           tags: ['Web'],
-          url: 'https://github.com/Guilleee50/motobrief',
+          links: [
+            { kind: 'site', href: 'https://motobrief.es' },
+            { kind: 'github', href: 'https://github.com/Guilleee50/motobrief.es' },
+          ],
         },
       ],
     },
@@ -282,6 +320,23 @@ export const content = {
       tag: '// skills',
       title: 'Technical Skills',
       items: [
+        {
+          title: 'Systems Security',
+          items: [
+            'Linux hardening: SSH, ufw, fail2ban',
+            'Automatic updates and controlled reboots',
+            'Least-privilege containers',
+            'Remote access without open ports (Tailscale, Cloudflare Tunnel)',
+          ],
+        },
+        {
+          title: 'Monitoring & Detection',
+          items: [
+            'Metrics and logs with Prometheus, Loki and Grafana',
+            'Security alerts on logs (SSH, sudo, fail2ban)',
+            'External probes and watching the alerting system itself',
+          ],
+        },
         {
           title: 'Secure Development & DevSecOps',
           items: [
@@ -296,27 +351,16 @@ export const content = {
           items: [
             'Passive and active OSINT',
             'Web vulnerability analysis & exploitation',
-            'MitM attacks & wireless intrusion',
-            'Red Team / Blue Team',
-          ],
-        },
-        {
-          title: 'Incident Response & Forensics (DFIR)',
-          items: [
-            'Incident containment and mitigation',
-            'Forensic analysis with chain of custody',
-            'Evidence from Cloud, mobile & IoT',
           ],
         },
         {
           title: 'Development & Cloud',
-          items: ['Java · C# · Angular · Python', 'MySQL · MariaDB', 'AWS · Docker'],
+          items: ['Java · C# · Angular · Python · TypeScript', 'MySQL · MariaDB', 'AWS · Docker · nginx'],
         },
         {
           title: 'Regulatory & Compliance',
           items: [
-            'ISO 27001 (ISMS) · ISO 22301',
-            'ENS · NIS Directive · CIP',
+            'ISO 27001 (ISMS) · ENS · NIS Directive',
             'GDPR and Privacy by Design',
           ],
         },
@@ -333,14 +377,14 @@ export const content = {
         {
           degree: 'Computer Engineering Degree',
           institution: 'Universitat Oberta de Catalunya (UOC)',
-          dates: 'Sep 2026',
-          status: 'upcoming' as const,
+          dates: 'Sep 2026 – present',
+          status: 'current' as const,
         },
         {
           degree: 'Cybersecurity Specialization Certificate',
           institution: 'Institut Tecnològic Barcelona',
           dates: 'Sep 2025 – Jun 2026',
-          status: 'current' as const,
+          status: 'completed' as const,
         },
         {
           degree: 'Higher Certificate in Multiplatform App Development (DAM)',
@@ -355,7 +399,7 @@ export const content = {
       title: 'Contact',
       description:
         "I'm looking for my first opportunity in cybersecurity. If you have an interesting role or just want to chat, get in touch.",
-      footer: 'Designed and built by Guillermo Jaume Murciano · Barcelona, 2025',
+      footer: 'Designed and built by Guillermo Jaume Murciano · Barcelona',
     },
   },
 } as const;
