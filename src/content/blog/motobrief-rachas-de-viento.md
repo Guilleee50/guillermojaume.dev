@@ -9,6 +9,8 @@ lang: es
 draft: false
 ---
 
+> **Actualización (2 de diciembre de 2026):** Open-Meteo me desbloqueó, pude medir AROME con el viento y acertó más. La web ya usa sus rachas y avisa desde 50 km/h. Los números, [al final](#actualización-arome-sí-acierta-más).
+
 En el [post anterior](/blog/motobrief-medir-antes-de-cambiar) terminaba diciendo que lo siguiente era el viento, y que también lo mediría primero. En una moto de 125, una racha de 50 km/h se nota mucho: te mueve de carril al adelantar a un camión o al salir de detrás de un edificio en una ronda.
 
 Igual que siempre, con Claude Code como copiloto: primero los datos, luego decidir entre los dos, luego el código.
@@ -121,3 +123,39 @@ Así que los avisos usan, de momento, las rachas del modelo por defecto, que es 
 | Tests | 21 | 26 |
 
 Lo siguiente: medir AROME con el viento cuando Open-Meteo lo permita, y algún día, que la web funcione sin conexión. Mientras tanto, a usarla con la moto.
+
+## Actualización: AROME sí acierta más
+
+Unas horas después de publicar esto, la API histórica volvió a responder: cada trimestre de AROME HD tardó menos de un segundo. Ejecuté `tools/comparar-viento.py` tal cual estaba, con los tres modelos y el mismo año de anemómetros.
+
+**AROME HD sigue mejor cuándo sopla.** La correlación con lo observado sube de 0,76 a 0,85, y el máximo sigue en la hora correcta:
+
+| Modelo | Correlación con lo observado |
+|---|---|
+| Por defecto | 0,76 |
+| AROME seamless | 0,82 |
+| **AROME HD** | **0,85** |
+
+**Pero exagera todavía más la fuerza.** En el 1 % de horas más ventosas da 63 km/h, frente a los 58 del modelo por defecto y los 52 medidos. Así que no basta con cambiar de modelo: hay que subir el umbral. Comparando con el mismo número de días de aviso:
+
+| Aviso | Días con aviso | Detecta rachas reales ≥ 40 | Falsas alarmas |
+|---|---|---|---|
+| Por defecto ≥ 45 (lo que había) | 49 | 66 % | 26 % |
+| **AROME HD ≥ 50** | **47** | **77 %** | **12 %** |
+
+Avisa los mismos días, detecta más y da la mitad de falsas alarmas. Con «Rachas fuertes» desde 65, AROME HD avisa unos 14 días al año y acierta el 80 % de las horas con rachas reales de 60 o más; el modelo por defecto se quedaba en el 56 %.
+
+El cambio fue el mismo que con la lluvia:
+
+- **Rachas de AROME HD** las primeras ~48 horas, y del modelo por defecto donde AROME no llega. La consulta a Open-Meteo ya pedía los dos modelos, así que solo cambió qué serie se lee.
+- **«Rachas» desde 50 km/h** y «Rachas fuertes» desde 65.
+
+Más allá de 48 horas, el modelo por defecto avisa ahora desde 50 en vez de 45: algo menos de avisos en las horas que menos importan para decidir si coger la moto. Y la misma advertencia que con la lluvia: la API histórica mide previsiones hechas pocas horas antes, así que a dos días vista acertará algo menos.
+
+| | Antes | Ahora |
+|---|---|---|
+| Modelo de rachas | Por defecto | AROME HD (por defecto más allá de ~48 h) |
+| Umbrales | 45 y 65 km/h | 50 y 65 km/h |
+| Detecta rachas reales ≥ 40 | 66 % | 77 % |
+| Falsas alarmas | 26 % | 12 % |
+| Tests | 26 | 27 |
