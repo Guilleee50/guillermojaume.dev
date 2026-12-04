@@ -11,5 +11,8 @@
   "puzle.mayor": "Toca dos piezas para cambiarlas de sitio. ¡Ordena el dibujo lo más rápido que puedas!",
   "encuentra.peque": "¿Dónde está? Toca el dibujo que es igual que el de arriba.",
   "encuentra.mediano": "Busca en el dibujo el que es igual que el de arriba. ¡Hay cinco para encontrar!",
-  "encuentra.mayor": "Encuentra los seis dibujos de la lista, en el orden que quieras. ¡Ojo con los que se parecen: cada fallo suma tres segundos!"
+  "encuentra.mayor": "Encuentra los seis dibujos de la lista, en el orden que quieras. ¡Ojo con los que se parecen: cada fallo suma tres segundos!",
+  "simon.peque": "¡Toca la campana que brilla y escucha cómo suena!",
+  "simon.mediano": "Escucha las campanas y luego tócalas en el mismo orden. Cuando estés listo, pulsa empezar.",
+  "simon.mayor": "Repite la melodía en el mismo orden. Cada vez es más larga y más rápida, hasta ocho notas. ¡Cada fallo suma cinco segundos!"
 }
