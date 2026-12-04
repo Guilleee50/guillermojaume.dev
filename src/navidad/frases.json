@@ -8,5 +8,8 @@
   "atrapa.mayor": "Atrapa treinta lo más rápido que puedas. ¡Cuidado con el carbón: cada uno suma tres segundos!",
   "puzle.peque": "¡Vamos a hacer un puzle! Toca cada pieza y mira cómo vuela a su sitio.",
   "puzle.mediano": "Arrastra cada pieza a su sitio. ¡Mira el dibujo para saber dónde va!",
-  "puzle.mayor": "Toca dos piezas para cambiarlas de sitio. ¡Ordena el dibujo lo más rápido que puedas!"
+  "puzle.mayor": "Toca dos piezas para cambiarlas de sitio. ¡Ordena el dibujo lo más rápido que puedas!",
+  "encuentra.peque": "¿Dónde está? Toca el dibujo que es igual que el de arriba.",
+  "encuentra.mediano": "Busca en el dibujo el que es igual que el de arriba. ¡Hay cinco para encontrar!",
+  "encuentra.mayor": "Encuentra los cinco dibujos de la lista, en el orden que quieras. ¡El tiempo ya corre!"
 }
