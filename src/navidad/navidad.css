@@ -713,7 +713,8 @@ body:has(.cielo) .nieve {
   margin: 0 auto;
   border-radius: 1.2rem;
   background:
-    radial-gradient(ellipse at 50% 120%, #e8f0fb 0 35%, transparent 36%),
+    radial-gradient(130% 22% at 30% 104%, #e8f0fb 0 60%, transparent 61%),
+    radial-gradient(110% 18% at 85% 104%, #f4f8ff 0 60%, transparent 61%),
     linear-gradient(#1d4e89, #0b1d3a);
   overflow: hidden;
 }
