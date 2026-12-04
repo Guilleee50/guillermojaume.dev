@@ -653,3 +653,97 @@ body:has(.cielo) .nieve {
 .bandeja .pieza--arrastrando {
   scale: 1.08;
 }
+
+/* ---------- Encuentra ---------- */
+
+.busca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: fit-content;
+  margin: 0 auto 0.8rem;
+  padding: 0.3rem 1.2rem;
+  border-radius: 999px;
+  background: var(--nieve);
+  color: #1a1a1a;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.busca__dibujo {
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+.busca--lista {
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+}
+.busca__ficha {
+  font-size: 2rem;
+  line-height: 1.2;
+  transition: opacity 0.3s, filter 0.3s;
+}
+.busca__ficha--hecha {
+  opacity: 0.35;
+  filter: grayscale(1);
+  text-decoration: line-through;
+}
+
+.eleccion {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  max-width: 26rem;
+  margin: 1.5rem auto 0;
+}
+.navidad .eleccion__cosa {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 1.2rem;
+  background: var(--nieve);
+  font-size: clamp(3rem, 18vw, 5rem);
+  line-height: 1;
+  box-shadow: 0 5px 0 rgb(0 0 0 / 0.3);
+}
+
+.escena {
+  position: relative;
+  max-width: 26rem; /* el ancho lo ajusta encuentra.ts según la pantalla */
+  aspect-ratio: var(--columnas) / var(--filas);
+  margin: 0 auto;
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(130% 22% at 30% 104%, #e8f0fb 0 60%, transparent 61%),
+    radial-gradient(110% 18% at 85% 104%, #f4f8ff 0 60%, transparent 61%),
+    linear-gradient(#1d4e89, #0b1d3a);
+  overflow: hidden;
+}
+.escena--mayor {
+  max-width: 30rem;
+}
+.navidad .escena__cosa {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1;
+  font-size: clamp(2.2rem, 11vw, 3rem);
+}
+.navidad .escena--mayor .escena__cosa {
+  font-size: clamp(1.25rem, 6.5vw, 1.9rem);
+}
+.escena .cae__etiqueta {
+  translate: -50% -50%;
+}
+.navidad .encuentra--bien {
+  border-radius: 50%;
+  background: rgb(246 196 69 / 0.45);
+  box-shadow: 0 0 0 6px rgb(246 196 69 / 0.45);
+  animation: encontrado 0.5s ease-out;
+}
+@keyframes encontrado {
+  50% {
+    scale: 1.5;
+  }
+}
