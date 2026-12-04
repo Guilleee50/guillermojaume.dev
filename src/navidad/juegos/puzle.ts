@@ -62,7 +62,7 @@ function dibujar(columnas: number, filas: number, protagonista: string, dibujos:
       const x = ((col + 0.5) * ancho) / (columnas * 2) + (Math.random() - 0.5) * 30;
       const y = ((f + 0.5) * alto) / (filas * 2) + (Math.random() - 0.5) * 30;
       if (Math.hypot(x - ancho / 2, y - alto / 2) < grande * 0.48) continue;
-      if ((f + col) % 2 && columnas < 4) continue; // menos dibujos en los puzles fáciles
+      if ((f + col) % 2 && columnas === 2) continue; // menos dibujos en el de los peques
       g.font = `${LADO * 0.26}px ${FUENTE_EMOJI}`;
       g.fillText(pequenos[k++ % pequenos.length], x, y);
     }
