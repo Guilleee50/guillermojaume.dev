@@ -59,6 +59,11 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     zona.className = `escena escena--${p.nivel}`;
     zona.style.setProperty('--columnas', String(columnas));
     zona.style.setProperty('--filas', String(filas));
+    // Que quepa entera en la pantalla, sin tener que bajar
+    zona.style.width = '';
+    const arriba = zona.getBoundingClientRect().top + window.scrollY;
+    const alto = Math.max(320, window.innerHeight - arriba - 12);
+    zona.style.width = `min(100%, ${Math.round((alto * columnas) / filas)}px)`;
     const casillas = barajar([...Array(columnas * filas).keys()]).slice(0, dibujos.length);
     return dibujos.map((d, i) => {
       const b = document.createElement('button');

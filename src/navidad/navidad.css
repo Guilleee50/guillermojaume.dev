@@ -708,7 +708,7 @@ body:has(.cielo) .nieve {
 
 .escena {
   position: relative;
-  width: min(100%, 26rem, calc((100dvh - 19rem) * var(--columnas) / var(--filas)));
+  max-width: 26rem; /* el ancho lo ajusta encuentra.ts según la pantalla */
   aspect-ratio: var(--columnas) / var(--filas);
   margin: 0 auto;
   border-radius: 1.2rem;
@@ -719,7 +719,7 @@ body:has(.cielo) .nieve {
   overflow: hidden;
 }
 .escena--mayor {
-  width: min(100%, 30rem, calc((100dvh - 19rem) * var(--columnas) / var(--filas)));
+  max-width: 30rem;
 }
 .navidad .escena__cosa {
   position: absolute;
