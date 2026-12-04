@@ -76,7 +76,7 @@
 
 .cabecera {
   text-align: center;
-  margin: 0.5rem 0 1.25rem;
+  margin: 0.25rem 0 0.75rem;
 }
 .cabecera h1 {
   margin: 0;
@@ -419,4 +419,32 @@
   font-size: 1.6rem;
   min-height: 5rem;
   padding: 1rem 2.5rem;
+}
+
+/* Fondo también fuera del body (páginas largas e iOS, que ignora background fixed) */
+html:has(body.navidad) {
+  background: #0b1d3a;
+}
+
+/* En la página del juego, los niveles ocupan menos */
+.quien__botones--compacto {
+  margin-bottom: 0.25rem;
+}
+.quien__botones--compacto .nivel {
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.3rem;
+}
+.quien__botones--compacto .nivel__emoji {
+  font-size: 1.6rem;
+}
+.quien__botones--compacto .nivel__nombre {
+  font-size: 0.95rem;
+}
+.memory--mayor .carta {
+  aspect-ratio: 1;
+}
+.memory--mayor {
+  max-width: min(30rem, 62dvh);
 }

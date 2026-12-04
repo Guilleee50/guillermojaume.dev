@@ -29,7 +29,7 @@ const { dia } = Astro.props;
       <h1>{dia.emoji} {dia.titulo}</h1>
     </header>
 
-    <div class="quien__botones" role="group" aria-label="¿Quién juega?">
+    <div class="quien__botones quien__botones--compacto" role="group" aria-label="¿Quién juega?">
       {
         Object.entries(niveles).map(([id, n]) => (
           <button type="button" class="nivel" data-nivel={id} aria-pressed="false">
