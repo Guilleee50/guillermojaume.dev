@@ -1,12 +1,28 @@
 // Encuentra: buscar un dibujo entre otros.
 //   peque   4 rondas: elegir entre 3 dibujos grandes el que es igual al de arriba
 //   mediano 5 rondas: encontrarlo en una escena con 16 dibujos
-//   mayor   encontrar 5 dibujos de una lista en una escena con 44, en cualquier orden; cronómetro
+//   mayor   encontrar 6 dibujos de una lista en una escena con 66 (con otros que se les parecen),
+//           en cualquier orden; cronómetro y cada fallo suma 3 segundos
 import { barajar, campana, esperar, sonidos, formatoTiempo, type Partida } from '../motor';
 import { temas } from '../dias';
 
 // Todos los dibujos de todos los temas, para rellenar las escenas
 const TODOS = [...new Set(Object.values(temas).flat())];
+
+// Dibujos parecidos, para despistar a los mayores (solo emojis que se ven en móviles de hace años)
+const PARECIDOS: Record<string, string[]> = {
+  '🎄': ['🌲', '🌳'], '⭐': ['🌟', '✨'], '🔔': ['🛎️', '🎐'], '❄️': ['💠', '✳️'], '🎁': ['📦', '🛍️'],
+  '🦌': ['🐐', '🐎'], '⛄': ['☃️', '👻'], '🍪': ['🥠', '🍘'], '🧦': ['🧤', '👢'], '🕯️': ['🪔', '🧯'],
+  '🎀': ['🎗️', '👒'], '🎅': ['🤶', '🧔'], '🧣': ['🧶', '👔'], '🧤': ['🧦', '🥊'], '☕': ['🍵', '🫖'],
+  '🏔️': ['⛰️', '🗻'], '🛷': ['🛹', '🎿'], '🐧': ['🐦', '🦆'], '🦉': ['🦅', '🐦'], '🌨️': ['🌧️', '☁️'],
+  '⛸️': ['🥾', '👟'], '🔥': ['🧨', '💥'], '🍇': ['🫐', '🍒'], '🎉': ['🎊', '🎏'], '🥂': ['🍾', '🍷'],
+  '🕛': ['🕐', '⏰'], '🎊': ['🎉', '🎏'], '🎆': ['🎇', '💥'], '🥳': ['😄', '🤩'], '🎈': ['🏮', '🍎'],
+  '🪅': ['🎊', '🦙'], '✨': ['⭐', '💫'], '🎶': ['🎵', '🎼'], '👑': ['💍', '🎩'], '🐪': ['🐫', '🦙'],
+  '🍬': ['🍭', '🍡'], '🏰': ['🏯', '⛪'], '💎': ['💍', '🔷'], '🥐': ['🥖', '🥯'], '🌙': ['🌛', '🌜'],
+  '🧸': ['🐻', '🐨'], '📜': ['📃', '🗒️'], '🎺': ['🎷', '📯'],
+};
+const BUSCAR_MAYOR = 6;
+const PENALIZACION = 3000;
 
 const azar = <T>(lista: readonly T[]) => lista[Math.floor(Math.random() * lista.length)];
 
@@ -56,8 +72,8 @@ export function iniciar(cont: HTMLElement, p: Partida) {
       b.style.left = `${((c + 0.5 + (Math.random() - 0.5) * 0.35) / columnas) * 100}%`;
       b.style.top = `${((f + 0.5 + (Math.random() - 0.5) * 0.35) / filas) * 100}%`;
       if (variar) {
-        b.style.rotate = `${(Math.random() - 0.5) * 50}deg`;
-        b.style.scale = String(0.8 + Math.random() * 0.45);
+        b.style.rotate = `${(Math.random() - 0.5) * 120}deg`;
+        b.style.scale = String(0.7 + Math.random() * 0.6);
       }
       zona.appendChild(b);
       return b;
@@ -116,12 +132,13 @@ export function iniciar(cont: HTMLElement, p: Partida) {
   }
 
   function lista() {
-    const buscar = objetivos(p, 5);
-    // El resto, sin ninguno de los buscados (cada buscado sale una sola vez)
+    const buscar = objetivos(p, BUSCAR_MAYOR);
+    // Cada buscado sale una sola vez; sus parecidos, dos veces cada uno; el resto, al azar
+    const parecidos = buscar.flatMap((d) => PARECIDOS[d] ?? []).filter((d) => !buscar.includes(d));
     const relleno = TODOS.filter((d) => !buscar.includes(d));
-    const cosas = [...buscar];
-    while (cosas.length < 44) cosas.push(azar(relleno));
-    escena(barajar(cosas), 6, 8, true);
+    const cosas = [...buscar, ...parecidos, ...parecidos];
+    while (cosas.length < 66) cosas.push(azar(relleno));
+    escena(barajar(cosas.slice(0, 66)), 7, 10, true);
 
     busca.innerHTML = '';
     busca.classList.add('busca--lista');
@@ -134,10 +151,11 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     });
 
     let encontrados = 0;
+    let castigo = 0;
     // La escena se ve desde el principio: el tiempo cuenta desde ya
     const inicio = Date.now();
     const pintar = () => {
-      marcador.textContent = `⏱️ ${formatoTiempo(Date.now() - inicio)} · ${encontrados} de 5`;
+      marcador.textContent = `⏱️ ${formatoTiempo(Date.now() - inicio + castigo)} · ${encontrados} de ${BUSCAR_MAYOR}`;
     };
     pintar();
     reloj = window.setInterval(pintar, 500);
@@ -154,11 +172,20 @@ export function iniciar(cont: HTMLElement, p: Partida) {
         if (encontrados === buscar.length) {
           terminado = true;
           clearInterval(reloj);
-          const ms = Date.now() - inicio;
+          const ms = Date.now() - inicio + castigo;
           setTimeout(() => p.alGanar(ms), 800);
         }
       } else {
+        castigo += PENALIZACION;
         fallo(b);
+        const s = document.createElement('span');
+        s.className = 'cae__etiqueta cae__etiqueta--mal';
+        s.textContent = '+3 s';
+        s.style.left = b.style.left;
+        s.style.top = b.style.top;
+        zona.appendChild(s);
+        setTimeout(() => s.remove(), 700);
+        pintar();
       }
     });
   }

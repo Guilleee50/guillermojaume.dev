@@ -731,7 +731,10 @@ body:has(.cielo) .nieve {
   font-size: clamp(2.2rem, 11vw, 3rem);
 }
 .navidad .escena--mayor .escena__cosa {
-  font-size: clamp(1.5rem, 8vw, 2.2rem);
+  font-size: clamp(1.25rem, 6.5vw, 1.9rem);
+}
+.escena .cae__etiqueta {
+  translate: -50% -50%;
 }
 .navidad .encuentra--bien {
   border-radius: 50%;
