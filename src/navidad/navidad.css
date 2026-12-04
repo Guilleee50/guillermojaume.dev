@@ -477,3 +477,77 @@ html:has(body.navidad) {
   font-size: 0.75rem;
   opacity: 0.6;
 }
+
+/* ---------- Atrapa ---------- */
+
+.cielo {
+  position: relative;
+  height: max(22rem, calc(100dvh - 17rem));
+  overflow: hidden;
+  border-radius: 1.2rem;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.12));
+  border-bottom: 0.6rem solid var(--nieve);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cae {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tamano);
+  height: var(--tamano);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: calc(var(--tamano) * 0.78);
+  line-height: 1;
+  will-change: transform;
+  touch-action: none;
+}
+.cae--atrapado {
+  animation: atrapado 0.25s ease-out forwards;
+}
+@keyframes atrapado {
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+.cae--no {
+  animation: no 0.3s;
+}
+@keyframes no {
+  25% { rotate: -15deg; }
+  75% { rotate: 15deg; }
+}
+.cae--fuera {
+  transition: opacity 0.5s;
+  opacity: 0;
+}
+.cae__etiqueta {
+  position: absolute;
+  font-weight: 800;
+  font-size: 1.4rem;
+  pointer-events: none;
+  animation: subir 0.7s ease-out forwards;
+}
+.cae__etiqueta--bien {
+  color: var(--oro);
+}
+.cae__etiqueta--mal {
+  color: #ff8080;
+}
+@keyframes subir {
+  to {
+    translate: 0 -3rem;
+    opacity: 0;
+  }
+}
+.cielo--temblor {
+  animation: temblor 0.35s;
+}
+@keyframes temblor {
+  25% { translate: -6px 0; }
+  75% { translate: 6px 0; }
+}

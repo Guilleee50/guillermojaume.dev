@@ -282,6 +282,8 @@ export interface Partida {
   nivel: Nivel;
   dia: number;
   dibujos: readonly string[];
+  /** Dibujo protagonista del día (p. ej. ❄️ en "Atrapa los copos") */
+  objetivo: string;
   /** Llamar al terminar; ms solo en el nivel de mayores (cronómetro) */
   alGanar: (ms?: number) => void;
   /** Frase de instrucciones (de frases.json): se muestra escrita y se dice en voz alta */
