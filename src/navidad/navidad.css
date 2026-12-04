@@ -155,6 +155,7 @@
 }
 .puerta {
   position: relative;
+  text-align: center;
   aspect-ratio: 1;
   display: flex;
   flex-direction: column;
@@ -181,6 +182,9 @@
 .puerta__fecha {
   font-size: 0.7rem;
   opacity: 0.85;
+  line-height: 1.15;
+  text-align: center;
+  padding: 0 0.2rem;
 }
 .puerta__emoji {
   font-size: 1.4rem;
