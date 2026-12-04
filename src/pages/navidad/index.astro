@@ -1,0 +1,91 @@
+---
+import NavidadLayout from '../../navidad/NavidadLayout.astro';
+import { dias, niveles, fechaBonita } from '../../navidad/dias';
+---
+
+<NavidadLayout title="Calendario de Navidad 🎄">
+  <main class="pagina">
+    <header class="cabecera">
+      <h1>🎄 Calendario de Navidad 🎄</h1>
+      <p>Un juego cada día, hasta que lleguen los Reyes 👑</p>
+    </header>
+
+    <p class="aviso" id="aviso" hidden></p>
+
+    <section class="quien" aria-labelledby="quien-titulo">
+      <h2 id="quien-titulo">¿Quién juega?</h2>
+      <div class="quien__botones">
+        {
+          Object.entries(niveles).map(([id, n]) => (
+            <button type="button" class="nivel" data-nivel={id} aria-pressed="false">
+              <span class="nivel__emoji" aria-hidden="true">{n.emoji}</span>
+              <span class="nivel__nombre">{n.nombre}</span>
+              <span class="nivel__quien">{n.quien}</span>
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <nav class="calendario" aria-label="Días del calendario">
+      {
+        dias.map((d) => (
+          <a class="puerta puerta--cerrada" href={`/navidad/dia/${d.n}`} data-fecha={d.fecha} data-dia={d.n} aria-disabled="true">
+            <span class="puerta__numero">{d.n}</span>
+            <span class="puerta__fecha">{fechaBonita(d.fecha)}</span>
+            <span class="puerta__emoji" aria-hidden="true" data-emoji={d.emoji}>🔒</span>
+            <span class="puerta__estrellas" aria-hidden="true" />
+          </a>
+        ))
+      }
+    </nav>
+  </main>
+</NavidadLayout>
+
+<script>
+  import { nivelActual, elegirNivel, estrellas, hoyMadrid } from '../../navidad/motor';
+  import { niveles, type Nivel } from '../../navidad/dias';
+
+  // Niveles
+  const botones = document.querySelectorAll<HTMLButtonElement>('.nivel');
+  const marcar = (n: Nivel | null) =>
+    botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nivel === n)));
+  marcar(nivelActual());
+  botones.forEach((b) =>
+    b.addEventListener('click', () => {
+      elegirNivel(b.dataset.nivel as Nivel);
+      marcar(b.dataset.nivel as Nivel);
+    }),
+  );
+
+  // Puertas: abiertas hasta hoy (el servidor también lo comprueba)
+  const hoy = hoyMadrid();
+  const e = estrellas();
+  const puertas = [...document.querySelectorAll<HTMLAnchorElement>('.puerta')];
+  for (const p of puertas) {
+    const fecha = p.dataset.fecha!;
+    if (fecha > hoy) continue;
+    p.classList.remove('puerta--cerrada');
+    p.removeAttribute('aria-disabled');
+    const emoji = p.querySelector<HTMLElement>('.puerta__emoji')!;
+    emoji.textContent = emoji.dataset.emoji!;
+    if (fecha === hoy) p.classList.add('puerta--hoy');
+    const ganadas = e[p.dataset.dia!] ?? [];
+    p.querySelector('.puerta__estrellas')!.textContent = (['peque', 'mediano', 'mayor'] as Nivel[])
+      .filter((n) => ganadas.includes(n))
+      .map((n) => niveles[n].emoji)
+      .join('');
+  }
+
+  // Aviso de cuenta atrás
+  const primero = puertas[0].dataset.fecha!;
+  const aviso = document.getElementById('aviso')!;
+  if (hoy < primero) {
+    const faltan = Math.round((Date.parse(primero) - Date.parse(hoy)) / 86_400_000);
+    aviso.innerHTML = `El calendario empieza el <strong>13 de diciembre</strong>.<br>¡Faltan <strong>${faltan}</strong> ${faltan === 1 ? 'día' : 'días'}!`;
+    aviso.hidden = false;
+  } else if (!nivelActual()) {
+    aviso.textContent = 'Primero elige quién juega 👇 y luego abre la puerta de hoy.';
+    aviso.hidden = false;
+  }
+</script>

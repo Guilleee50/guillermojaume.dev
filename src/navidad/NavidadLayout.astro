@@ -1,0 +1,26 @@
+---
+// Layout de la edición navidad: aparte del de la web (sin fuentes externas, sin indexar).
+import './navidad.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0b1d3a" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+    <title>{title}</title>
+  </head>
+  <body class="navidad">
+    <div class="nieve" aria-hidden="true">
+      {Array.from({ length: 24 }, (_, i) => <span style={`--x:${(i * 37) % 100}%;--d:${6 + (i % 5) * 2}s;--r:${(i * 0.7) % 8}s`}>❄</span>)}
+    </div>
+    <slot />
+  </body>
+</html>
