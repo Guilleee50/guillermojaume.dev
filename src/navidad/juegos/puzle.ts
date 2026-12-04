@@ -85,9 +85,10 @@ export function iniciar(cont: HTMLElement, p: Partida) {
   marcador.className = 'marcador';
   const tablero = document.createElement('div');
   tablero.className = `puzle puzle--${p.nivel}`;
-  tablero.style.setProperty('--columnas', String(columnas));
-  tablero.style.setProperty('--filas', String(filas));
-  cont.style.setProperty('--imagen', `url(${imagen})`); // la usan tablero y bandeja
+  // En el contenedor: los usan el tablero y las piezas de la bandeja
+  cont.style.setProperty('--columnas', String(columnas));
+  cont.style.setProperty('--filas', String(filas));
+  cont.style.setProperty('--imagen', `url(${imagen})`);
   cont.append(marcador, tablero);
 
   let colocadas = 0;
@@ -217,7 +218,6 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     });
     const bandeja = document.createElement('div');
     bandeja.className = `bandeja bandeja--${p.nivel}`;
-    bandeja.style.setProperty('--columnas', String(columnas));
     cont.appendChild(bandeja);
     for (const n of barajar([...Array(total).keys()])) bandeja.appendChild(pieza(n));
 
