@@ -1,0 +1,16 @@
+---
+// nginx muestra esta página (403) a quien entra en /navidad sin el enlace familiar.
+import NavidadLayout from '../navidad/NavidadLayout.astro';
+---
+
+<NavidadLayout title="Calendario de Navidad 🎄">
+  <main class="pagina">
+    <header class="cabecera">
+      <h1>🎄 🔒</h1>
+    </header>
+    <p class="aviso">
+      Este calendario es solo para la familia.<br />
+      Abre el enlace que te ha mandado Guillermo (o escanea el código QR) y entrarás directamente.
+    </p>
+  </main>
+</NavidadLayout>

@@ -1,0 +1,106 @@
+---
+import NavidadLayout from '../../navidad/NavidadLayout.astro';
+import { dias, niveles, fechaBonita } from '../../navidad/dias';
+---
+
+<NavidadLayout title="Calendario de Navidad 🎄">
+  <main class="pagina">
+    <header class="cabecera">
+      <h1>🎄 Calendario de Navidad 🎄</h1>
+      <p>Un juego cada día, hasta que lleguen los Reyes 👑</p>
+    </header>
+
+    <p class="aviso" id="aviso" hidden></p>
+
+    <section class="quien" aria-labelledby="quien-titulo">
+      <h2 id="quien-titulo">¿Quién juega?</h2>
+      <div class="quien__botones">
+        {
+          Object.entries(niveles).map(([id, n]) => (
+            <button type="button" class="nivel" data-nivel={id} aria-pressed="false">
+              <span class="nivel__emoji" aria-hidden="true">{n.emoji}</span>
+              <span class="nivel__nombre">{n.nombre}</span>
+              <span class="nivel__quien">{n.quien}</span>
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <nav class="calendario" aria-label="Días del calendario">
+      {
+        dias.map((d) => (
+          <a class="puerta puerta--cerrada" href={`/navidad/dia/${d.n}`} data-fecha={d.fecha} data-dia={d.n} aria-disabled="true">
+            <span class="puerta__numero">{d.n}</span>
+            <span class="puerta__fecha">{fechaBonita(d.fecha)}</span>
+            <span class="puerta__emoji" aria-hidden="true" data-emoji={d.emoji}>🔒</span>
+            <span class="puerta__estrellas" aria-hidden="true" />
+          </a>
+        ))
+      }
+    </nav>
+
+    <p class="creditos">
+      Voz: <a href="https://github.com/OHF-Voice/piper1-gpl">Piper</a>, voz «sharvard» (grabaciones de
+      <a href="https://datashare.ed.ac.uk/handle/10283/574">Aubanel et al., Universidad de Edimburgo</a>,
+      <a href="https://creativecommons.org/licenses/by/3.0/deed.es">CC BY 3.0</a>).
+    </p>
+  </main>
+</NavidadLayout>
+
+<script>
+  import { nivelActual, elegirNivel, estrellas, hoyMadrid } from '../../navidad/motor';
+  import { niveles, type Nivel } from '../../navidad/dias';
+
+  // Niveles
+  const botones = document.querySelectorAll<HTMLButtonElement>('.nivel');
+  const marcar = (n: Nivel | null) =>
+    botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nivel === n)));
+  marcar(nivelActual());
+  botones.forEach((b) =>
+    b.addEventListener('click', () => {
+      elegirNivel(b.dataset.nivel as Nivel);
+      marcar(b.dataset.nivel as Nivel);
+    }),
+  );
+
+  // Puertas: el servidor dice qué día toca (cookie navidad_hoy: 0 = aún no ha empezado) y
+  // es quien bloquea; sin la cookie se usa la fecha del dispositivo.
+  const hoy = hoyMadrid();
+  const cookie = document.cookie.match(/(?:^|;\s*)navidad_hoy=(\d+)/);
+  const puertas = [...document.querySelectorAll<HTMLAnchorElement>('.puerta')];
+  const diaHoy = cookie
+    ? Number(cookie[1])
+    : puertas.filter((p) => p.dataset.fecha! <= hoy).length;
+  const e = estrellas();
+  for (const p of puertas) {
+    const n = Number(p.dataset.dia);
+    if (n > diaHoy) continue;
+    p.classList.remove('puerta--cerrada');
+    p.removeAttribute('aria-disabled');
+    const emoji = p.querySelector<HTMLElement>('.puerta__emoji')!;
+    emoji.textContent = emoji.dataset.emoji!;
+    if (n === diaHoy && p.dataset.fecha === hoy) p.classList.add('puerta--hoy');
+    const ganadas = e[n] ?? [];
+    p.querySelector('.puerta__estrellas')!.textContent = (['peque', 'mediano', 'mayor'] as Nivel[])
+      .filter((x) => ganadas.includes(x))
+      .map((x) => niveles[x].emoji)
+      .join('');
+  }
+  // En la vista previa (fecha simulada) se resalta el último día abierto
+  if (diaHoy > 0 && !document.querySelector('.puerta--hoy')) {
+    puertas[diaHoy - 1]?.classList.add('puerta--hoy');
+  }
+
+  // Aviso de cuenta atrás
+  const primero = puertas[0].dataset.fecha!;
+  const aviso = document.getElementById('aviso')!;
+  if (diaHoy === 0) {
+    const faltan = Math.max(1, Math.round((Date.parse(primero) - Date.parse(hoy)) / 86_400_000));
+    aviso.innerHTML = `El calendario empieza el <strong>13 de diciembre</strong>.<br>¡Faltan <strong>${faltan}</strong> ${faltan === 1 ? 'día' : 'días'}!`;
+    aviso.hidden = false;
+  } else if (!nivelActual()) {
+    aviso.textContent = 'Primero elige quién juega 👇 y luego abre la puerta de hoy.';
+    aviso.hidden = false;
+  }
+</script>

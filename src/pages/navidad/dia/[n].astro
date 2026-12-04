@@ -1,0 +1,209 @@
+---
+import NavidadLayout from '../../../navidad/NavidadLayout.astro';
+import { dias, niveles, temas, juegos, fechaBonita } from '../../../navidad/dias';
+
+export function getStaticPaths() {
+  return dias.map((d) => ({ params: { n: String(d.n) }, props: { dia: d } }));
+}
+
+const { dia } = Astro.props;
+---
+
+<NavidadLayout title={`Día ${dia.n}: ${dia.titulo} 🎄`}>
+  <main
+    class="pagina"
+    id="dia"
+    data-dia={dia.n}
+    data-juego={dia.juego}
+    data-listo={String(dia.listo)}
+    data-dibujos={JSON.stringify(temas[dia.tema])}
+  >
+    <div class="barra">
+      <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
+      <span class="barra__grupo">
+        <button type="button" class="boton" id="repetir" aria-label="Repetir instrucciones">🔁</button>
+        <button type="button" class="boton" id="voz" aria-label="Quitar la voz">🗣️</button>
+        <button type="button" class="boton" id="sonido" aria-label="Quitar el sonido">🔔</button>
+      </span>
+    </div>
+
+    <header class="cabecera">
+      <p>Día {dia.n} · {fechaBonita(dia.fecha)} · {juegos[dia.juego].emoji} {juegos[dia.juego].nombre}</p>
+      <h1>{dia.emoji} {dia.titulo}</h1>
+    </header>
+
+    <div class="quien__botones quien__botones--compacto" role="group" aria-label="¿Quién juega?">
+      {
+        Object.entries(niveles).map(([id, n]) => (
+          <button type="button" class="nivel" data-nivel={id} aria-pressed="false">
+            <span class="nivel__emoji" aria-hidden="true">{n.emoji}</span>
+            <span class="nivel__nombre">{n.nombre}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="aviso" id="elige" hidden>Elige quién juega 👆</p>
+    <p class="instrucciones" id="instrucciones" hidden></p>
+    <section id="juego" aria-live="polite"></section>
+  </main>
+
+  <dialog class="premio" id="premio">
+    <div class="premio__estrella" aria-hidden="true">⭐</div>
+    <h2>¡Muy bien!</h2>
+    <p id="premio-texto"></p>
+    <div class="premio__botones">
+      <button type="button" class="boton boton--grande" id="otra">🔁 Jugar otra vez</button>
+      <a class="boton" href="/navidad">🎄 Volver al calendario</a>
+    </div>
+  </dialog>
+</NavidadLayout>
+
+<script>
+  import {
+    nivelActual,
+    elegirNivel,
+    ganarEstrella,
+    registrarTiempo,
+    mejorTiempo,
+    formatoTiempo,
+    sonidos,
+    hablar,
+    callar,
+    precargarVoz,
+    textoDe,
+    confeti,
+    sonidoActivo,
+    cambiarSonido,
+    vozActiva,
+    cambiarVoz,
+    type Partida,
+    type Frase,
+  } from '../../../navidad/motor';
+  import type { Juego, Nivel } from '../../../navidad/dias';
+
+  type Modulo = { iniciar: (c: HTMLElement, p: Partida) => (() => void) | void };
+  const cargar: Partial<Record<Juego, () => Promise<Modulo>>> = {
+    memory: () => import('../../../navidad/juegos/memory'),
+  };
+
+  const main = document.getElementById('dia')!;
+  const dia = Number(main.dataset.dia);
+  const juego = main.dataset.juego as Juego;
+  const dibujos = JSON.parse(main.dataset.dibujos!) as string[];
+  const cont = document.getElementById('juego')!;
+  const premio = document.getElementById('premio') as HTMLDialogElement;
+  const premioTexto = document.getElementById('premio-texto')!;
+  const elige = document.getElementById('elige')!;
+  const botonesNivel = document.querySelectorAll<HTMLButtonElement>('.nivel');
+  const botonSonido = document.getElementById('sonido')!;
+  const botonVoz = document.getElementById('voz')!;
+  const botonRepetir = document.getElementById('repetir')!;
+  const textoInstrucciones = document.getElementById('instrucciones')!;
+
+  let instrucciones: Frase | null = null;
+  let parar: (() => void) | void;
+
+  const pintarSonido = () => {
+    const sonido = sonidoActivo();
+    const voz = sonido && vozActiva();
+    botonSonido.textContent = sonido ? '🔔' : '🔕';
+    botonSonido.setAttribute('aria-label', sonido ? 'Quitar el sonido' : 'Poner el sonido');
+    botonVoz.textContent = voz ? '🗣️' : '🤫';
+    botonVoz.setAttribute('aria-label', voz ? 'Quitar la voz' : 'Poner la voz');
+    botonRepetir.hidden = !voz;
+  };
+  pintarSonido();
+  botonSonido.addEventListener('click', () => {
+    cambiarSonido(!sonidoActivo());
+    pintarSonido();
+  });
+  botonVoz.addEventListener('click', () => {
+    // Si el sonido estaba quitado, poner la voz también lo vuelve a poner
+    if (!sonidoActivo()) {
+      cambiarSonido(true);
+      cambiarVoz(true);
+    } else {
+      cambiarVoz(!vozActiva());
+    }
+    pintarSonido();
+    if (vozActiva() && sonidoActivo() && instrucciones) void hablar(instrucciones);
+  });
+  botonRepetir.addEventListener('click', () => instrucciones && void hablar(instrucciones));
+
+  // Primero un botón: el móvil no deja sonar audio ni voz hasta que se toca la pantalla
+  function preparar() {
+    const nivel = nivelActual();
+    botonesNivel.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nivel === nivel)));
+    elige.hidden = nivel !== null;
+    cont.innerHTML = '';
+    textoInstrucciones.hidden = true;
+    if (!nivel) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'boton boton--grande boton--jugar';
+    b.textContent = '▶️ ¡A jugar!';
+    b.addEventListener('click', () => void empezar());
+    cont.appendChild(b);
+  }
+
+  async function empezar() {
+    premio.close();
+    callar();
+    precargarVoz('premio');
+    if (parar) parar();
+    const nivel = nivelActual();
+    botonesNivel.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nivel === nivel)));
+    elige.hidden = nivel !== null;
+    cont.innerHTML = '';
+    if (!nivel) return;
+
+    const modulo = cargar[juego];
+    if (main.dataset.listo !== 'true' || !modulo) {
+      cont.innerHTML = '<p class="taller"><span>🧝</span>Los elfos todavía están preparando este juego.<br>¡Vuelve pronto!</p>';
+      return;
+    }
+    const { iniciar } = await modulo();
+    parar = iniciar(cont, {
+      nivel,
+      dia,
+      dibujos,
+      instrucciones: (f) => {
+        instrucciones = f;
+        textoInstrucciones.textContent = textoDe(f);
+        textoInstrucciones.hidden = false;
+        void hablar(f);
+      },
+      alGanar: (ms) => ganar(nivel, ms),
+    });
+  }
+
+  function ganar(nivel: Nivel, ms?: number) {
+    ganarEstrella(dia, nivel);
+    sonidos.victoria();
+    confeti();
+    if (ms !== undefined) {
+      const anterior = mejorTiempo(dia);
+      const record = registrarTiempo(dia, ms);
+      premioTexto.textContent = record
+        ? anterior === undefined
+          ? `Tiempo: ${formatoTiempo(ms)}. ¡Ya tienes tu estrella!`
+          : `¡Nuevo récord! ${formatoTiempo(ms)} (antes ${formatoTiempo(anterior)})`
+        : `Tiempo: ${formatoTiempo(ms)}. Tu récord: ${formatoTiempo(anterior!)}`;
+    } else {
+      premioTexto.textContent = '¡Has ganado una estrella!';
+      void hablar('premio');
+    }
+    premio.showModal();
+  }
+
+  botonesNivel.forEach((b) =>
+    b.addEventListener('click', () => {
+      elegirNivel(b.dataset.nivel as Nivel);
+      void empezar();
+    }),
+  );
+  document.getElementById('otra')!.addEventListener('click', () => void empezar());
+
+  preparar();
+</script>
