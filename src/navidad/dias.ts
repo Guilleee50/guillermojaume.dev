@@ -86,7 +86,7 @@ const plan: Array<[Juego, string, string, keyof typeof temas]> = [
   ['memory', '¡Han llegado los Reyes!', '👑', 'reyes'], //       6 ene
 ];
 
-const listos = new Set<Juego>(['memory']);
+const listos = new Set<Juego>(['memory', 'atrapa']);
 
 export const dias: Dia[] = plan.map(([juego, titulo, emoji, tema], i) => ({
   n: i + 1,

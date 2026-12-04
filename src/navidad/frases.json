@@ -2,5 +2,8 @@
   "premio": "¡Muy bien! ¡Has ganado una estrella!",
   "memory.peque": "Mira bien los dibujos. Luego se esconden. ¡Busca los dos que son iguales!",
   "memory.mediano": "Toca dos regalos para ver qué hay dentro. ¡Encuentra todas las parejas!",
-  "memory.mayor": "Encuentra las doce parejas lo más rápido que puedas. El tiempo empieza al tocar la primera carta."
+  "memory.mayor": "Encuentra las doce parejas lo más rápido que puedas. El tiempo empieza al tocar la primera carta.",
+  "atrapa.peque": "¡Mira cómo caen del cielo! Tócalos con el dedo para atraparlos.",
+  "atrapa.mediano": "Atrapa solo los que son como el dibujo de arriba. ¡Tienes que atrapar doce!",
+  "atrapa.mayor": "Atrapa treinta lo más rápido que puedas. ¡Cuidado con el carbón: cada uno suma tres segundos!"
 }
