@@ -88,13 +88,7 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     pintarMarcador();
   }
 
-  p.instrucciones(
-    {
-      peque: 'Mira bien los dibujos. Luego se esconden. ¡Busca los dos que son iguales!',
-      mediano: 'Toca dos regalos para ver qué hay dentro. ¡Encuentra todas las parejas!',
-      mayor: 'Encuentra las 12 parejas lo más rápido que puedas. El tiempo empieza al tocar la primera carta.',
-    }[p.nivel],
-  );
+  p.instrucciones(`memory.${p.nivel}`);
   pintarMarcador();
 
   // Al principio se enseñan las cartas (más rato a los peques)

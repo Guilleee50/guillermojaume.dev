@@ -68,13 +68,17 @@ const { dia } = Astro.props;
     mejorTiempo,
     formatoTiempo,
     sonidos,
-    decir,
+    hablar,
+    callar,
+    precargarVoz,
+    textoDe,
     confeti,
     sonidoActivo,
     cambiarSonido,
     vozActiva,
     cambiarVoz,
     type Partida,
+    type Frase,
   } from '../../../navidad/motor';
   import type { Juego, Nivel } from '../../../navidad/dias';
 
@@ -97,7 +101,7 @@ const { dia } = Astro.props;
   const botonRepetir = document.getElementById('repetir')!;
   const textoInstrucciones = document.getElementById('instrucciones')!;
 
-  let instrucciones = '';
+  let instrucciones: Frase | null = null;
   let parar: (() => void) | void;
 
   const pintarSonido = () => {
@@ -123,9 +127,9 @@ const { dia } = Astro.props;
       cambiarVoz(!vozActiva());
     }
     pintarSonido();
-    if (vozActiva() && sonidoActivo()) decir(instrucciones);
+    if (vozActiva() && sonidoActivo() && instrucciones) void hablar(instrucciones);
   });
-  botonRepetir.addEventListener('click', () => decir(instrucciones));
+  botonRepetir.addEventListener('click', () => instrucciones && void hablar(instrucciones));
 
   // Primero un botón: el móvil no deja sonar audio ni voz hasta que se toca la pantalla
   function preparar() {
@@ -145,6 +149,8 @@ const { dia } = Astro.props;
 
   async function empezar() {
     premio.close();
+    callar();
+    precargarVoz('premio');
     if (parar) parar();
     const nivel = nivelActual();
     botonesNivel.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nivel === nivel)));
@@ -162,11 +168,11 @@ const { dia } = Astro.props;
       nivel,
       dia,
       dibujos,
-      instrucciones: (t) => {
-        instrucciones = t;
-        textoInstrucciones.textContent = t;
+      instrucciones: (f) => {
+        instrucciones = f;
+        textoInstrucciones.textContent = textoDe(f);
         textoInstrucciones.hidden = false;
-        decir(t);
+        void hablar(f);
       },
       alGanar: (ms) => ganar(nivel, ms),
     });
@@ -186,7 +192,7 @@ const { dia } = Astro.props;
         : `Tiempo: ${formatoTiempo(ms)}. Tu récord: ${formatoTiempo(anterior!)}`;
     } else {
       premioTexto.textContent = '¡Has ganado una estrella!';
-      decir('¡Muy bien! ¡Has ganado una estrella!');
+      void hablar('premio');
     }
     premio.showModal();
   }

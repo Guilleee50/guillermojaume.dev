@@ -470,3 +470,10 @@ html:has(body.navidad) {
 .navidad [hidden] {
   display: none !important;
 }
+
+.creditos {
+  margin-top: 2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}

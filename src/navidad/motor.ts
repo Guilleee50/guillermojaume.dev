@@ -1,5 +1,9 @@
 // Utilidades comunes de la edición navidad (solo en el navegador).
 import type { Nivel } from './dias';
+import frases from './frases.json';
+import indiceVoz from './voz-indice.json';
+
+export type Frase = keyof typeof frases;
 
 const CLAVE_NIVEL = 'navidad:nivel';
 const CLAVE_ESTRELLAS = 'navidad:estrellas';
@@ -91,7 +95,7 @@ export function sonidoActivo(): boolean {
 
 export function cambiarSonido(activo: boolean) {
   guardar(CLAVE_SONIDO, activo);
-  if (!activo && 'speechSynthesis' in window) speechSynthesis.cancel();
+  if (!activo) callar();
 }
 
 function audio(): AudioContext | null {
@@ -158,7 +162,7 @@ export function vozActiva(): boolean {
 
 export function cambiarVoz(activa: boolean) {
   guardar(CLAVE_VOZ, activa);
-  if (!activa && 'speechSynthesis' in window) speechSynthesis.cancel();
+  if (!activa) callar();
 }
 
 let voz: SpeechSynthesisVoice | null | undefined;
@@ -171,16 +175,72 @@ function vozEspanola(): SpeechSynthesisVoice | null {
   return voz;
 }
 
-export function decir(texto: string) {
-  if (!sonidoActivo() || !vozActiva() || !('speechSynthesis' in window)) return;
+function decirConElMovil(texto: string) {
+  if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto);
   u.lang = 'es-ES';
   u.rate = 0.95;
-  u.pitch = 1;
   const v = vozEspanola();
   if (v) u.voice = v;
   speechSynthesis.speak(u);
+}
+
+export function textoDe(f: Frase): string {
+  return frases[f];
+}
+
+// Audios generados con Piper (scripts/generar-voz.sh), en /navidad/voz/. Suenan por Web Audio,
+// que ya está desbloqueado por el primer toque (en iPhone, un <audio> tardío no sonaría).
+const buffers = new Map<Frase, Promise<AudioBuffer | null>>();
+let hablando: AudioBufferSourceNode | null = null;
+
+function cargarVoz(f: Frase): Promise<AudioBuffer | null> {
+  let b = buffers.get(f);
+  const a = audio();
+  if (!a) return Promise.resolve(null); // sin sonido: no se guarda, para cargarla al ponerlo
+  if (!b) {
+    const v = (indiceVoz as Record<string, string>)[f];
+    b =
+      v
+        ? fetch(`/navidad/voz/${f}.mp3?v=${v}`)
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+            .then((d) => a.decodeAudioData(d))
+            .catch(() => null)
+        : Promise.resolve(null);
+    buffers.set(f, b);
+  }
+  return b;
+}
+
+/** Descarga de antemano las frases de un juego */
+export function precargarVoz(...lista: Frase[]) {
+  if (sonidoActivo() && vozActiva()) lista.forEach((f) => void cargarVoz(f));
+}
+
+export function callar() {
+  try {
+    hablando?.stop();
+  } catch {
+    // ya había terminado
+  }
+  hablando = null;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+export async function hablar(f: Frase) {
+  if (!sonidoActivo() || !vozActiva()) return;
+  callar();
+  const buffer = await cargarVoz(f);
+  const a = audio();
+  if (!buffer || !a) return decirConElMovil(frases[f]);
+  if (!sonidoActivo() || !vozActiva()) return; // lo han quitado mientras se cargaba
+  callar();
+  const src = a.createBufferSource();
+  src.buffer = buffer;
+  src.connect(a.destination);
+  src.start();
+  hablando = src;
 }
 
 // ---------- Confeti ----------
@@ -224,6 +284,6 @@ export interface Partida {
   dibujos: readonly string[];
   /** Llamar al terminar; ms solo en el nivel de mayores (cronómetro) */
   alGanar: (ms?: number) => void;
-  /** Texto de instrucciones (se lee en voz alta y con el botón 🔊) */
-  instrucciones: (texto: string) => void;
+  /** Frase de instrucciones (de frases.json): se muestra escrita y se dice en voz alta */
+  instrucciones: (frase: Frase) => void;
 }
