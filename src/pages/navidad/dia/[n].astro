@@ -87,6 +87,7 @@ const { dia } = Astro.props;
   const cargar: Partial<Record<Juego, () => Promise<Modulo>>> = {
     memory: () => import('../../../navidad/juegos/memory'),
     atrapa: () => import('../../../navidad/juegos/atrapa'),
+    puzle: () => import('../../../navidad/juegos/puzle'),
   };
 
   const main = document.getElementById('dia')!;

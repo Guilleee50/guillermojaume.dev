@@ -555,3 +555,101 @@ html:has(body.navidad) {
 body:has(.cielo) .nieve {
   display: none;
 }
+
+/* ---------- Puzle ---------- */
+
+.puzle {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), 1fr);
+  grid-template-rows: repeat(var(--filas), 1fr);
+  aspect-ratio: var(--columnas) / var(--filas);
+  width: min(100%, 24rem);
+  margin: 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.12);
+}
+.puzle--mayor {
+  width: min(100%, 30rem, 62dvh);
+  gap: 2px;
+  padding: 2px;
+}
+/* Dibujo de guía, transparente, debajo de los huecos */
+.puzle--peque::before,
+.puzle--mediano::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 0.8rem;
+  background: var(--imagen) center / 100% 100%;
+  opacity: 0.28;
+  filter: grayscale(0.4);
+}
+.hueco {
+  position: relative;
+  min-width: 0;
+  border-radius: 0.35rem;
+}
+.hueco--guia {
+  outline: 2px dashed rgb(255 255 255 / 0.35);
+  outline-offset: -2px;
+}
+.navidad .pieza {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0.35rem;
+  background-image: var(--imagen);
+  background-size: calc(var(--columnas) * 100%) calc(var(--filas) * 100%);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+  touch-action: none;
+}
+.hueco .pieza {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  box-shadow: none;
+}
+.pieza:disabled {
+  cursor: default;
+}
+.navidad .pieza--elegida {
+  outline: 4px solid var(--oro);
+  outline-offset: -4px;
+  scale: 1.06;
+  z-index: 2;
+}
+.navidad .pieza--arrastrando {
+  position: fixed;
+  z-index: 50;
+  scale: 1.08;
+  box-shadow: 0 10px 25px rgb(0 0 0 / 0.5);
+}
+.puzle--hecho {
+  gap: 0;
+  box-shadow: 0 0 2rem var(--oro);
+  transition: gap 0.4s, box-shadow 0.4s;
+}
+.puzle--hecho .pieza,
+.puzle--hecho .hueco {
+  border-radius: 0;
+  outline: 0;
+}
+
+.bandeja {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), 1fr);
+  gap: 0.8rem;
+  width: min(100%, 24rem);
+  margin: 1.2rem auto 0;
+}
+.bandeja .pieza {
+  scale: 0.9;
+}
+.bandeja .pieza--arrastrando {
+  scale: 1.08;
+}
