@@ -58,30 +58,39 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
     }),
   );
 
-  // Puertas: abiertas hasta hoy (el servidor también lo comprueba)
+  // Puertas: el servidor dice qué día toca (cookie navidad_hoy: 0 = aún no ha empezado) y
+  // es quien bloquea; sin la cookie se usa la fecha del dispositivo.
   const hoy = hoyMadrid();
-  const e = estrellas();
+  const cookie = document.cookie.match(/(?:^|;\s*)navidad_hoy=(\d+)/);
   const puertas = [...document.querySelectorAll<HTMLAnchorElement>('.puerta')];
+  const diaHoy = cookie
+    ? Number(cookie[1])
+    : puertas.filter((p) => p.dataset.fecha! <= hoy).length;
+  const e = estrellas();
   for (const p of puertas) {
-    const fecha = p.dataset.fecha!;
-    if (fecha > hoy) continue;
+    const n = Number(p.dataset.dia);
+    if (n > diaHoy) continue;
     p.classList.remove('puerta--cerrada');
     p.removeAttribute('aria-disabled');
     const emoji = p.querySelector<HTMLElement>('.puerta__emoji')!;
     emoji.textContent = emoji.dataset.emoji!;
-    if (fecha === hoy) p.classList.add('puerta--hoy');
-    const ganadas = e[p.dataset.dia!] ?? [];
+    if (n === diaHoy && p.dataset.fecha === hoy) p.classList.add('puerta--hoy');
+    const ganadas = e[n] ?? [];
     p.querySelector('.puerta__estrellas')!.textContent = (['peque', 'mediano', 'mayor'] as Nivel[])
-      .filter((n) => ganadas.includes(n))
-      .map((n) => niveles[n].emoji)
+      .filter((x) => ganadas.includes(x))
+      .map((x) => niveles[x].emoji)
       .join('');
+  }
+  // En la vista previa (fecha simulada) se resalta el último día abierto
+  if (diaHoy > 0 && !document.querySelector('.puerta--hoy')) {
+    puertas[diaHoy - 1]?.classList.add('puerta--hoy');
   }
 
   // Aviso de cuenta atrás
   const primero = puertas[0].dataset.fecha!;
   const aviso = document.getElementById('aviso')!;
-  if (hoy < primero) {
-    const faltan = Math.round((Date.parse(primero) - Date.parse(hoy)) / 86_400_000);
+  if (diaHoy === 0) {
+    const faltan = Math.max(1, Math.round((Date.parse(primero) - Date.parse(hoy)) / 86_400_000));
     aviso.innerHTML = `El calendario empieza el <strong>13 de diciembre</strong>.<br>¡Faltan <strong>${faltan}</strong> ${faltan === 1 ? 'día' : 'días'}!`;
     aviso.hidden = false;
   } else if (!nivelActual()) {
