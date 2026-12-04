@@ -20,8 +20,11 @@ const { dia } = Astro.props;
   >
     <div class="barra">
       <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
-      <button type="button" class="boton" id="repetir" aria-label="Repetir instrucciones">🔊</button>
-      <button type="button" class="boton" id="sonido" aria-label="Quitar el sonido">🔔</button>
+      <span class="barra__grupo">
+        <button type="button" class="boton" id="repetir" aria-label="Repetir instrucciones">🔁</button>
+        <button type="button" class="boton" id="voz" aria-label="Quitar la voz">🗣️</button>
+        <button type="button" class="boton" id="sonido" aria-label="Quitar el sonido">🔔</button>
+      </span>
     </div>
 
     <header class="cabecera">
@@ -41,6 +44,7 @@ const { dia } = Astro.props;
     </div>
 
     <p class="aviso" id="elige" hidden>Elige quién juega 👆</p>
+    <p class="instrucciones" id="instrucciones" hidden></p>
     <section id="juego" aria-live="polite"></section>
   </main>
 
@@ -68,6 +72,8 @@ const { dia } = Astro.props;
     confeti,
     sonidoActivo,
     cambiarSonido,
+    vozActiva,
+    cambiarVoz,
     type Partida,
   } from '../../../navidad/motor';
   import type { Juego, Nivel } from '../../../navidad/dias';
@@ -87,20 +93,39 @@ const { dia } = Astro.props;
   const elige = document.getElementById('elige')!;
   const botonesNivel = document.querySelectorAll<HTMLButtonElement>('.nivel');
   const botonSonido = document.getElementById('sonido')!;
+  const botonVoz = document.getElementById('voz')!;
+  const botonRepetir = document.getElementById('repetir')!;
+  const textoInstrucciones = document.getElementById('instrucciones')!;
 
   let instrucciones = '';
   let parar: (() => void) | void;
 
   const pintarSonido = () => {
-    botonSonido.textContent = sonidoActivo() ? '🔔' : '🔕';
-    botonSonido.setAttribute('aria-label', sonidoActivo() ? 'Quitar el sonido' : 'Poner el sonido');
+    const sonido = sonidoActivo();
+    const voz = sonido && vozActiva();
+    botonSonido.textContent = sonido ? '🔔' : '🔕';
+    botonSonido.setAttribute('aria-label', sonido ? 'Quitar el sonido' : 'Poner el sonido');
+    botonVoz.textContent = voz ? '🗣️' : '🤫';
+    botonVoz.setAttribute('aria-label', voz ? 'Quitar la voz' : 'Poner la voz');
+    botonRepetir.hidden = !voz;
   };
   pintarSonido();
   botonSonido.addEventListener('click', () => {
     cambiarSonido(!sonidoActivo());
     pintarSonido();
   });
-  document.getElementById('repetir')!.addEventListener('click', () => decir(instrucciones));
+  botonVoz.addEventListener('click', () => {
+    // Si el sonido estaba quitado, poner la voz también lo vuelve a poner
+    if (!sonidoActivo()) {
+      cambiarSonido(true);
+      cambiarVoz(true);
+    } else {
+      cambiarVoz(!vozActiva());
+    }
+    pintarSonido();
+    if (vozActiva() && sonidoActivo()) decir(instrucciones);
+  });
+  botonRepetir.addEventListener('click', () => decir(instrucciones));
 
   // Primero un botón: el móvil no deja sonar audio ni voz hasta que se toca la pantalla
   function preparar() {
@@ -108,6 +133,7 @@ const { dia } = Astro.props;
     botonesNivel.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nivel === nivel)));
     elige.hidden = nivel !== null;
     cont.innerHTML = '';
+    textoInstrucciones.hidden = true;
     if (!nivel) return;
     const b = document.createElement('button');
     b.type = 'button';
@@ -138,6 +164,8 @@ const { dia } = Astro.props;
       dibujos,
       instrucciones: (t) => {
         instrucciones = t;
+        textoInstrucciones.textContent = t;
+        textoInstrucciones.hidden = false;
         decir(t);
       },
       alGanar: (ms) => ganar(nivel, ms),

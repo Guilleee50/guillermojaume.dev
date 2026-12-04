@@ -5,6 +5,7 @@ const CLAVE_NIVEL = 'navidad:nivel';
 const CLAVE_ESTRELLAS = 'navidad:estrellas';
 const CLAVE_RECORDS = 'navidad:records';
 const CLAVE_SONIDO = 'navidad:sonido';
+const CLAVE_VOZ = 'navidad:voz';
 
 function leer<T>(clave: string, porDefecto: T): T {
   try {
@@ -90,7 +91,7 @@ export function sonidoActivo(): boolean {
 
 export function cambiarSonido(activo: boolean) {
   guardar(CLAVE_SONIDO, activo);
-  if (!activo) speechSynthesis?.cancel();
+  if (!activo && 'speechSynthesis' in window) speechSynthesis.cancel();
 }
 
 function audio(): AudioContext | null {
@@ -150,6 +151,16 @@ export const sonidos = {
 
 // ---------- Voz ----------
 
+/** La voz se puede quitar aparte de los sonidos (y el botón de sonido quita las dos cosas) */
+export function vozActiva(): boolean {
+  return leer<boolean>(CLAVE_VOZ, true);
+}
+
+export function cambiarVoz(activa: boolean) {
+  guardar(CLAVE_VOZ, activa);
+  if (!activa && 'speechSynthesis' in window) speechSynthesis.cancel();
+}
+
 let voz: SpeechSynthesisVoice | null | undefined;
 
 function vozEspanola(): SpeechSynthesisVoice | null {
@@ -161,12 +172,12 @@ function vozEspanola(): SpeechSynthesisVoice | null {
 }
 
 export function decir(texto: string) {
-  if (!sonidoActivo() || !('speechSynthesis' in window)) return;
+  if (!sonidoActivo() || !vozActiva() || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto);
   u.lang = 'es-ES';
   u.rate = 0.95;
-  u.pitch = 1.1;
+  u.pitch = 1;
   const v = vozEspanola();
   if (v) u.voice = v;
   speechSynthesis.speak(u);

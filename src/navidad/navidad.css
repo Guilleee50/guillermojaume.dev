@@ -452,3 +452,21 @@ html:has(body.navidad) {
 .memory--mayor {
   max-width: min(30rem, 62dvh);
 }
+
+.barra__grupo {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.instrucciones {
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  margin: 0.4rem 0 0;
+  opacity: 0.9;
+}
+
+/* hidden gana a los display de los botones */
+.navidad [hidden] {
+  display: none !important;
+}
