@@ -69,8 +69,9 @@ export function iniciar(cont: HTMLElement, p: Partida) {
       b.setAttribute('aria-label', d);
       const c = casillas[i] % columnas;
       const f = Math.floor(casillas[i] / columnas);
-      b.style.left = `${((c + 0.5 + (Math.random() - 0.5) * 0.35) / columnas) * 100}%`;
-      b.style.top = `${((f + 0.5 + (Math.random() - 0.5) * 0.35) / filas) * 100}%`;
+      // Con margen en los bordes, para que ninguno quede medio cortado por el marco
+      b.style.left = `${6 + ((c + 0.5 + (Math.random() - 0.5) * 0.35) / columnas) * 88}%`;
+      b.style.top = `${5 + ((f + 0.5 + (Math.random() - 0.5) * 0.35) / filas) * 90}%`;
       if (variar) {
         b.style.rotate = `${(Math.random() - 0.5) * 120}deg`;
         b.style.scale = String(0.7 + Math.random() * 0.6);
