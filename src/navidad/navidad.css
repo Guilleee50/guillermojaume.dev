@@ -482,7 +482,7 @@ html:has(body.navidad) {
 
 .cielo {
   position: relative;
-  height: max(22rem, calc(100dvh - 17rem));
+  height: 24rem; /* atrapa.ts lo ajusta a lo que queda de pantalla */
   overflow: hidden;
   border-radius: 1.2rem;
   background: linear-gradient(to bottom, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.12));
@@ -491,7 +491,7 @@ html:has(body.navidad) {
   user-select: none;
   -webkit-user-select: none;
 }
-.cae {
+.cielo .cae {
   position: absolute;
   top: 0;
   left: 0;
@@ -550,4 +550,9 @@ html:has(body.navidad) {
 @keyframes temblor {
   25% { translate: -6px 0; }
   75% { translate: 6px 0; }
+}
+
+/* En Atrapa, la nieve del fondo se confundiría con lo que cae */
+body:has(.cielo) .nieve {
+  display: none;
 }

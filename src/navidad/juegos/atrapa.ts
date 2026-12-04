@@ -155,12 +155,21 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     raf = requestAnimationFrame(paso);
   }
 
+  // El cielo ocupa lo que queda de pantalla, con el suelo siempre a la vista
+  const ajustarAltura = () => {
+    const arriba = cielo.getBoundingClientRect().top + window.scrollY;
+    cielo.style.height = `${Math.max(300, window.innerHeight - arriba - 16)}px`;
+  };
+
   p.instrucciones(`atrapa.${p.nivel}`);
   pintar();
+  ajustarAltura();
+  window.addEventListener('resize', ajustarAltura);
   raf = requestAnimationFrame(paso);
 
   return () => {
     fin = true;
     cancelAnimationFrame(raf);
+    window.removeEventListener('resize', ajustarAltura);
   };
 }
