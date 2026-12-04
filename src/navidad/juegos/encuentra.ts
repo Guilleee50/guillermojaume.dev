@@ -144,7 +144,6 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     const relleno = TODOS.filter((d) => !buscar.includes(d));
     const cosas = [...buscar, ...parecidos, ...parecidos];
     while (cosas.length < 66) cosas.push(azar(relleno));
-    escena(barajar(cosas.slice(0, 66)), 7, 10, true);
 
     busca.innerHTML = '';
     busca.classList.add('busca--lista');
@@ -155,6 +154,8 @@ export function iniciar(cont: HTMLElement, p: Partida) {
       busca.appendChild(s);
       return s;
     });
+    // Después de la lista: la escena se ajusta al espacio que queda debajo
+    escena(barajar(cosas.slice(0, 66)), 7, 10, true);
 
     let encontrados = 0;
     let castigo = 0;
