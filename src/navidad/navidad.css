@@ -1418,7 +1418,10 @@ img.regalo__pieza {
   }
 }
 
-/* Enlace al regalo en el calendario */
+/* Enlace al regalo en el calendario y en el premio (.navidad a lo pintaría de oro sobre oro) */
+.navidad .enlace-regalo {
+  color: #3b2a00;
+}
 .enlace-regalo {
   display: block;
   max-width: 32rem;
@@ -1429,7 +1432,6 @@ img.regalo__pieza {
   font-weight: 800;
   font-size: 1.1rem;
   text-decoration: none;
-  color: #3b2a00;
   background: var(--oro);
   box-shadow: 0 4px 0 #b88a12;
 }
