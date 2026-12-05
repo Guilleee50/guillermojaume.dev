@@ -904,3 +904,16 @@ body:has(.cielo) .nieve {
   scale: 1.15;
   filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.5));
 }
+
+/* Sombras, mediano: las 4 sombras y los 4 dibujos caben en la pantalla */
+.sombras--mediano {
+  width: min(100%, 19rem, calc(100dvh - 26rem));
+}
+.navidad .sombras__bandeja--mediano {
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+.navidad .sombras__bandeja--mediano .sombras__dibujo {
+  width: clamp(3.8rem, 20vw, 5rem);
+  font-size: clamp(2.6rem, 13vw, 3.4rem);
+}
