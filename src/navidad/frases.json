@@ -17,5 +17,8 @@
   "simon.mayor": "Repite la melodía en el mismo orden. Cada vez es más larga y más rápida, hasta ocho notas. ¡Cada fallo suma cinco segundos!",
   "sombras.peque": "¿De quién es esta sombra? Lleva el dibujo a su sombra.",
   "sombras.mediano": "Cada dibujo tiene su sombra. Arrástralos hasta la sombra que les toca.",
-  "sombras.mayor": "Lleva cada dibujo a su sombra. Se parecen de dos en dos, las sombras están giradas y dos de ellas son trampa. ¡Cada fallo suma cinco segundos!"
+  "sombras.mayor": "Lleva cada dibujo a su sombra. Se parecen de dos en dos, las sombras están giradas y dos de ellas son trampa. ¡Cada fallo suma cinco segundos!",
+  "laberinto.peque": "¡Llévalo hasta la casa! Arrastra el dedo por el camino de estrellitas.",
+  "laberinto.mediano": "Arrastra el dedo por los pasillos para llevarlo hasta la casa, sin atravesar las paredes.",
+  "laberinto.mayor": "Recoge las tres estrellas escondidas y después llega a la casa. ¡Lo más rápido que puedas!"
 }
