@@ -52,7 +52,8 @@ export class NombreRepetido extends Error {
 }
 
 export type Resultado =
-  | { ok: true; nueva: boolean; record: boolean }
+  /** pieza: es la primera estrella de la familia ese día (destapa su pieza del regalo) */
+  | { ok: true; nueva: boolean; record: boolean; pieza: boolean }
   | { ok: false; error: 'jugador' | 'dia' | 'cerrado' | 'nivel' | 'tiempo' };
 
 /** Nombre sin tildes ni mayúsculas ni espacios de más, para no repetir "Ana" y "ana " */
@@ -153,6 +154,7 @@ export function apuntar(db: DatabaseSync, idJugador: number, dia: number, nivel:
   const mejorDelDia = (
     db.prepare("SELECT min(ms) AS ms FROM estrellas WHERE dia = ? AND nivel = 'mayor'").get(dia) as { ms: number | null }
   ).ms;
+  const diaVacio = !antes && !db.prepare('SELECT 1 FROM estrellas WHERE dia = ? LIMIT 1').get(dia);
   const ahora = new Date().toISOString();
   if (!antes) {
     db.prepare('INSERT INTO estrellas (jugador, dia, nivel, ms, cuando) VALUES (?, ?, ?, ?, ?)').run(idJugador, dia, nivel, ms ?? null, ahora);
@@ -160,7 +162,7 @@ export function apuntar(db: DatabaseSync, idJugador: number, dia: number, nivel:
     db.prepare('UPDATE estrellas SET ms = ?, cuando = ? WHERE jugador = ? AND dia = ? AND nivel = ?').run(ms, ahora, idJugador, dia, nivel);
   }
   const record = ms !== undefined && (mejorDelDia === null || ms < mejorDelDia);
-  return { ok: true, nueva: !antes, record };
+  return { ok: true, nueva: !antes, record, pieza: diaVacio };
 }
 
 /** Estrellas (día -> niveles) y mejores tiempos (día -> ms) de un jugador, para verlas en cualquier dispositivo */

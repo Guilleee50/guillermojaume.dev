@@ -1,0 +1,95 @@
+---
+// Regalo escondido: la foto del escondite, en 25 piezas que destapa la familia ganando estrellas.
+// La foto y las piezas las sirve la API (nunca están en el repo); ver api/regalo.ts
+import NavidadLayout from '../../navidad/NavidadLayout.astro';
+---
+
+<NavidadLayout title="El regalo escondido 🎁">
+  <main class="pagina" id="regalo">
+    <div class="barra">
+      <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
+      <button type="button" class="boton" id="escuchar" aria-label="Escuchar">🔊</button>
+    </div>
+
+    <header class="cabecera">
+      <h1>🎁 El regalo escondido</h1>
+      <p>Cada día que alguien de la familia gana una estrella, se destapa un trozo de la foto.<br />Cuando esté entera, ¡sabréis dónde está el regalo!</p>
+    </header>
+
+    <p class="aviso" id="estado">Cargando…</p>
+
+    <section class="regalo" id="foto" hidden aria-labelledby="regalo-contador">
+      <p class="regalo__contador" id="regalo-contador"></p>
+      <div class="regalo__foto" id="piezas"></div>
+      <p class="regalo__ayuda" id="ayuda"></p>
+    </section>
+  </main>
+</NavidadLayout>
+
+<script>
+  import { confeti, hablar, precargarVoz } from '../../navidad/motor';
+  import { enviarPendientes, pedirRegalo, urlPieza } from '../../navidad/ranking';
+
+  const estado = document.getElementById('estado')!;
+  const seccion = document.getElementById('foto')!;
+  const piezas = document.getElementById('piezas')!;
+  const contador = document.getElementById('regalo-contador')!;
+  const ayuda = document.getElementById('ayuda')!;
+  let completa = false;
+
+  // El navegador no deja hablar hasta que se toca algo: la voz va en un botón
+  precargarVoz('regalo', 'regalo.completo');
+  document.getElementById('escuchar')!.addEventListener('click', () => void hablar(completa ? 'regalo.completo' : 'regalo'));
+
+  // El día que toca según el servidor (misma cookie que el calendario)
+  const hoy = Number(document.cookie.match(/(?:^|;\s*)navidad_hoy=(\d+)/)?.[1] ?? 25);
+
+  async function cargar() {
+    try {
+      await enviarPendientes();
+      const r = await pedirRegalo();
+      const hechos = new Set(r.destapados);
+      const total = r.total;
+      completa = r.foto !== null && hechos.size === total;
+
+      // Qué día va en cada casilla: con foto, según su orden; sin ella, del 1 al 25
+      const diaEn: number[] = Array.from({ length: total }, (_, i) => i + 1);
+      if (r.foto) r.foto.orden.forEach((pos, i) => (diaEn[pos] = i + 1));
+
+      piezas.style.setProperty('--lado', String(r.lado));
+      piezas.style.aspectRatio = r.foto ? `${r.foto.ancho} / ${r.foto.alto}` : '1';
+      piezas.classList.toggle('regalo__foto--completa', completa);
+      piezas.innerHTML = diaEn
+        .map((dia) => {
+          if (hechos.has(dia) && r.foto)
+            return `<img class="regalo__pieza" src="${urlPieza(dia, r.foto.version)}" alt="" draggable="false">`;
+          if (hechos.has(dia)) return `<span class="regalo__pieza regalo__pieza--hecha" aria-label="Día ${dia}: destapada">✨</span>`;
+          const cerrado = dia > hoy;
+          return (
+            `<span class="regalo__pieza regalo__pieza--tapada${cerrado ? ' regalo__pieza--futura' : ''}" ` +
+            `aria-label="Día ${dia}: ${cerrado ? 'todavía no' : 'falta una estrella'}">` +
+            `<span aria-hidden="true">🎁</span><small>${dia}</small></span>`
+          );
+        })
+        .join('');
+
+      contador.textContent = completa ? '🎉 ¡Foto completa! 🎉' : `${hechos.size} de ${total} trozos destapados`;
+      const faltan = diaEn.filter((d) => !hechos.has(d) && d <= hoy).sort((a, b) => a - b);
+      ayuda.textContent = completa
+        ? '¿Sabéis dónde está escondido el regalo? ¡Corred a buscarlo! 🔍'
+        : faltan.length
+          ? `Falta una estrella en ${faltan.length === 1 ? 'el día' : 'los días'} ${faltan.join(', ')}. ¡Todavía se pueden jugar!`
+          : hoy === 0
+            ? 'El calendario empieza el 13 de diciembre. ¡El primer trozo se destapa ese día! 🌟'
+            : hoy < total
+              ? 'Mañana se destapa otro trozo si alguien gana una estrella. 🌟'
+              : '';
+      estado.hidden = true;
+      seccion.hidden = false;
+      if (completa) confeti();
+    } catch {
+      estado.textContent = 'No se ha podido cargar el regalo. Prueba otra vez en un momento. 📶';
+    }
+  }
+  void cargar();
+</script>

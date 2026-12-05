@@ -1,5 +1,9 @@
 {
   "premio": "¡Muy bien! ¡Has ganado una estrella!",
+  "premio.pieza": "¡Muy bien! ¡Has ganado una estrella y has destapado un trozo de la foto del regalo!",
+  "pieza": "¡Has destapado un trozo de la foto del regalo!",
+  "regalo": "Hay un regalo escondido en casa. Cada día que alguien gana una estrella, se destapa un trozo de la foto. ¡Cuando esté entera, sabréis dónde está!",
+  "regalo.completo": "¡La foto está completa! ¿Sabéis dónde está escondido el regalo? ¡Corred a buscarlo!",
   "memory.peque": "Mira bien los dibujos. Luego se esconden. ¡Busca los dos que son iguales!",
   "memory.mediano": "Toca dos regalos para ver qué hay dentro. ¡Encuentra todas las parejas!",
   "memory.mayor": "Encuentra las doce parejas lo más rápido que puedas. El tiempo empieza al tocar la primera carta.",
