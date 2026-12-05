@@ -144,8 +144,11 @@ $ ls -la
 
 ```
 guillermojaume.dev/
+├── api/                       # API del ranking de /navidad (Node + SQLite, sin dependencias)
 ├── public/                    # Assets estáticos sin procesar (CV, favicon)
-│   └── cv.pdf
+│   ├── cv.pdf
+│   └── navidad/voz/           # Voz de los juegos de /navidad (MP3 generados con Piper)
+├── scripts/generar-voz.sh     # Genera esos MP3 desde src/navidad/frases.json
 ├── src/
 │   ├── assets/blog/           # Portadas de los posts (optimizadas en el build)
 │   ├── components/            # Componentes .astro (Nav, BlogList, TableOfContents…)
@@ -154,9 +157,11 @@ guillermojaume.dev/
 │   ├── i18n/content.ts        # Textos ES / EN
 │   ├── layouts/               # Layout base (meta, Open Graph, canonical)
 │   ├── lib/blog.ts            # Consulta y orden de posts, formato de fechas
+│   ├── navidad/               # Edición navidad: calendario, motor, juegos, voz y estilos
 │   ├── pages/                 # Rutas
 │   │   ├── index.astro        # ES (raíz)
 │   │   ├── blog/              # /blog y /blog/<post>
+│   │   ├── navidad/           # /navidad (calendario, días y ranking; solo con el enlace familiar)
 │   │   └── en/                # EN (/en y /en/blog)
 │   └── styles/global.css      # Tailwind + tema
 ├── astro.config.mjs           # site, Tailwind, tema de Shiki
@@ -169,6 +174,16 @@ guillermojaume.dev/
 ```
 $ make run
 ```
+
+## Edición navidad
+
+`/navidad` es un calendario de adviento de minijuegos para la familia (13 de diciembre – 6 de enero): 8 juegos en 3 niveles, voz pregenerada con [Piper](https://github.com/OHF-Voice/piper1-gpl) y un ranking familiar. El acceso con la clave familiar y el bloqueo de cada día hasta su fecha los hace nginx en el servidor (fuera de este repo). Más detalles en el [post del blog](https://guillermojaume.dev/blog/calendario-de-navidad-minijuegos).
+
+- Un juego es un módulo en `src/navidad/juegos/` que exporta `iniciar(contenedor, partida)`; se registra en `src/pages/navidad/dia/[n].astro` y en `listos` de `src/navidad/dias.ts`.
+- Frases habladas en `src/navidad/frases.json`; tras cambiarlas, `scripts/generar-voz.sh`.
+- Ranking: `api/` (contenedor aparte, `node --test api/api.test.ts` para las pruebas).
+
+---
 
 ## Desarrollo local
 
