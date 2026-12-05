@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { abrir, apuntar, crearJugador, diaHoy, NombreRepetido, ranking, renombrar, borrarJugador } from './db.ts';
+import { abrir, apuntar, crearJugador, diaHoy, NombreRepetido, progreso, ranking, renombrar, borrarJugador } from './db.ts';
 import { manejador } from './server.ts';
 
 test('días abiertos según la fecha de Madrid', () => {
@@ -56,8 +56,12 @@ test('estrellas: días cerrados, niveles, tiempos mínimos y récords', () => {
   assert.deepEqual(r.records, [{ dia: 5, ms: 35_000, jugador: { id: b, nombre: 'Bea', emoji: '🐧' } }]);
   // Ana sigue con su mejor tiempo (40 s), no el de 50 s
   assert.equal((db.prepare('SELECT ms FROM estrellas WHERE jugador = ? AND dia = 5').get(a) as { ms: number }).ms, 40_000);
+  // Progreso de cada jugador (para verlo en cualquier dispositivo)
+  assert.deepEqual(progreso(db, a), { estrellas: { 1: ['peque', 'mediano'], 5: ['mayor'] }, records: { 5: 40_000 } });
+  assert.deepEqual(progreso(db, b), { estrellas: { 5: ['mayor'] }, records: { 5: 35_000 } });
   // Borrar un jugador borra sus estrellas
   assert.ok(borrarJugador(db, b));
+  assert.equal(progreso(db, b), undefined);
   assert.deepEqual(ranking(db, 25).records[0].jugador.nombre, 'Ana');
 });
 
@@ -86,6 +90,12 @@ test('HTTP: rutas, JSON y origen', async () => {
     assert.equal(rk.hoy, 8);
     assert.equal(rk.jugadores[0].estrellas, 2);
     assert.equal(rk.records[0].ms, 31_000);
+    const pr = await fetch(`${url}/navidad/api/estrellas?jugador=${jugador.id}`);
+    assert.equal(pr.status, 200);
+    assert.deepEqual(await pr.json(), { estrellas: { 8: ['peque', 'mayor'] }, records: { 8: 31_000 } });
+    assert.equal((await fetch(url + '/navidad/api/estrellas?jugador=77')).status, 404);
+    assert.equal((await fetch(url + '/navidad/api/estrellas?jugador=abc')).status, 400);
+    assert.equal((await fetch(url + '/navidad/api/estrellas')).status, 400);
     assert.equal((await fetch(url + '/otra')).status, 404);
   } finally {
     srv.close();

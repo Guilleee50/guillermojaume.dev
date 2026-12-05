@@ -40,11 +40,21 @@ export function elegirNivel(n: Nivel) {
 }
 
 // ---------- Estrellas y récords ----------
+// Con un jugador elegido ("¿Quién eres?") se guardan aparte para él, como copia de lo que hay en
+// el servidor (ranking.ts las descarga con sincronizar), y así se ven igual en cualquier
+// dispositivo. Sin jugador, solo en este dispositivo.
 
 type Estrellas = Record<string, Nivel[]>;
+type Records = Record<string, number>;
+
+/** Sufijo de las claves: ":<id>" del jugador elegido (lo guarda ranking.ts en navidad:jugador) */
+function delJugador(clave: string): string {
+  const j = leer<{ id?: unknown } | null>('navidad:jugador', null);
+  return j && Number.isInteger(j.id) ? `${clave}:${j.id}` : clave;
+}
 
 export function estrellas(): Estrellas {
-  return leer<Estrellas>(CLAVE_ESTRELLAS, {});
+  return leer<Estrellas>(delJugador(CLAVE_ESTRELLAS), {});
 }
 
 export function ganarEstrella(dia: number, nivel: Nivel) {
@@ -52,20 +62,26 @@ export function ganarEstrella(dia: number, nivel: Nivel) {
   const lista = new Set(e[dia] ?? []);
   lista.add(nivel);
   e[dia] = [...lista];
-  guardar(CLAVE_ESTRELLAS, e);
+  guardar(delJugador(CLAVE_ESTRELLAS), e);
 }
 
 /** Guarda el mejor tiempo (ms) del día; devuelve true si es récord nuevo */
 export function registrarTiempo(dia: number, ms: number): boolean {
-  const r = leer<Record<string, number>>(CLAVE_RECORDS, {});
+  const r = leer<Records>(delJugador(CLAVE_RECORDS), {});
   if (r[dia] !== undefined && r[dia] <= ms) return false;
   r[dia] = ms;
-  guardar(CLAVE_RECORDS, r);
+  guardar(delJugador(CLAVE_RECORDS), r);
   return true;
 }
 
 export function mejorTiempo(dia: number): number | undefined {
-  return leer<Record<string, number>>(CLAVE_RECORDS, {})[dia];
+  return leer<Records>(delJugador(CLAVE_RECORDS), {})[dia];
+}
+
+/** Sustituye la copia de un jugador por lo que dice el servidor */
+export function guardarProgreso(idJugador: number, e: Estrellas, r: Records) {
+  guardar(`${CLAVE_ESTRELLAS}:${idJugador}`, e);
+  guardar(`${CLAVE_RECORDS}:${idJugador}`, r);
 }
 
 export function formatoTiempo(ms: number): string {

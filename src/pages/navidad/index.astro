@@ -5,7 +5,8 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
 
 <NavidadLayout title="Calendario de Navidad 🎄">
   <main class="pagina">
-    <div class="barra barra--fin">
+    <div class="barra">
+      <button type="button" class="boton jugador" id="jugador" aria-label="¿Quién eres?">👤 ¿Quién eres?</button>
       <a class="boton" href="/navidad/ranking">🏆 Ranking</a>
     </div>
     <header class="cabecera">
@@ -54,6 +55,7 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
 <script>
   import { nivelActual, elegirNivel, estrellas, hoyMadrid } from '../../navidad/motor';
   import { niveles, type Nivel } from '../../navidad/dias';
+  import { jugadorActual, preguntarJugador, sincronizar } from '../../navidad/ranking';
 
   // Niveles
   const botones = document.querySelectorAll<HTMLButtonElement>('.nivel');
@@ -75,7 +77,6 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
   const diaHoy = cookie
     ? Number(cookie[1])
     : puertas.filter((p) => p.dataset.fecha! <= hoy).length;
-  const e = estrellas();
   for (const p of puertas) {
     const n = Number(p.dataset.dia);
     if (n > diaHoy) continue;
@@ -84,12 +85,30 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
     const emoji = p.querySelector<HTMLElement>('.puerta__emoji')!;
     emoji.textContent = emoji.dataset.emoji!;
     if (n === diaHoy && p.dataset.fecha === hoy) p.classList.add('puerta--hoy');
-    const ganadas = e[n] ?? [];
-    p.querySelector('.puerta__estrellas')!.textContent = (['peque', 'mediano', 'mayor'] as Nivel[])
-      .filter((x) => ganadas.includes(x))
-      .map((x) => niveles[x].emoji)
-      .join('');
   }
+
+  // Estrellas de quien juega: primero la copia del dispositivo y, al llegar, las del servidor
+  const botonJugador = document.getElementById('jugador')!;
+  function pintarEstrellas() {
+    const j = jugadorActual();
+    botonJugador.textContent = j ? `${j.emoji} ${j.nombre}` : '👤 ¿Quién eres?';
+    botonJugador.setAttribute('aria-label', j ? `Juega ${j.nombre}. Cambiar` : '¿Quién eres?');
+    const e = estrellas();
+    for (const p of puertas) {
+      const ganadas = e[Number(p.dataset.dia)] ?? [];
+      p.querySelector('.puerta__estrellas')!.textContent = (['peque', 'mediano', 'mayor'] as Nivel[])
+        .filter((x) => ganadas.includes(x))
+        .map((x) => niveles[x].emoji)
+        .join('');
+    }
+  }
+  pintarEstrellas();
+  void sincronizar().then((cambio) => cambio && pintarEstrellas());
+  botonJugador.addEventListener('click', async () => {
+    if (!(await preguntarJugador())) return;
+    pintarEstrellas();
+    if (await sincronizar()) pintarEstrellas();
+  });
   // En la vista previa (fecha simulada) se resalta el último día abierto
   if (diaHoy > 0 && !document.querySelector('.puerta--hoy')) {
     puertas[diaHoy - 1]?.classList.add('puerta--hoy');

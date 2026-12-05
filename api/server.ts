@@ -6,6 +6,7 @@
  *   POST /navidad/api/jugadores   {nombre, emoji} -> 201 jugador; 409 {jugador} si el nombre existe
  *   POST /navidad/api/estrellas   {jugador, dia, nivel, ms?} -> 200 {nueva, record};
  *                                 403 día aún cerrado, 404 jugador, 400 lo demás
+ *   GET  /navidad/api/estrellas?jugador=N  {estrellas: {dia: [niveles]}, records: {dia: ms}}; 404 jugador
  *   GET  /navidad/api/ranking     {hoy, jugadores: [... estrellas], records: [{dia, ms, jugador}]}
  *   GET  /salud                   healthcheck del contenedor
  *
@@ -14,7 +15,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
-import { abrir, apuntar, crearJugador, EMOJIS, jugadores, NombreRepetido, ranking } from './db.ts';
+import { abrir, apuntar, crearJugador, EMOJIS, jugadores, NombreRepetido, progreso, ranking } from './db.ts';
 
 const MAX_BODY = 1024;
 
@@ -44,7 +45,7 @@ async function leerJson(req: IncomingMessage): Promise<Record<string, unknown> |
 
 export function manejador(db: DatabaseSync) {
   return async (req: IncomingMessage, res: ServerResponse) => {
-    const ruta = (req.url ?? '').split('?')[0];
+    const [ruta, consulta = ''] = (req.url ?? '').split('?', 2);
     const metodo = req.method ?? '';
     try {
       if (ruta === '/salud') return enviar(res, 200, { ok: true });
@@ -71,6 +72,13 @@ export function manejador(db: DatabaseSync) {
         const r = apuntar(db, d.jugador as number, d.dia as number, d.nivel, ms);
         if (r.ok) return enviar(res, 200, { nueva: r.nueva, record: r.record });
         return enviar(res, r.error === 'cerrado' ? 403 : r.error === 'jugador' ? 404 : 400, { error: r.error });
+      }
+
+      if (ruta === '/navidad/api/estrellas' && metodo === 'GET') {
+        const id = new URLSearchParams(consulta).get('jugador') ?? '';
+        if (!/^\d{1,9}$/.test(id)) return enviar(res, 400, { error: 'datos' });
+        const p = progreso(db, Number(id));
+        return p ? enviar(res, 200, p) : enviar(res, 404, { error: 'jugador' });
       }
 
       if (ruta === '/navidad/api/ranking' && metodo === 'GET') return enviar(res, 200, ranking(db));
