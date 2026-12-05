@@ -21,7 +21,10 @@ const { dia } = Astro.props;
     data-tema={dia.tema}
   >
     <div class="barra">
-      <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
+      <span class="barra__grupo">
+        <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
+        <button type="button" class="boton jugador" id="jugador" aria-label="¿Quién eres?">👤</button>
+      </span>
       <span class="barra__grupo">
         <button type="button" class="boton" id="repetir" aria-label="Repetir instrucciones">🔁</button>
         <button type="button" class="boton" id="voz" aria-label="Quitar la voz">🗣️</button>
@@ -54,6 +57,7 @@ const { dia } = Astro.props;
     <div class="premio__estrella" aria-hidden="true">⭐</div>
     <h2>¡Muy bien!</h2>
     <p id="premio-texto"></p>
+    <div class="premio__ranking" id="premio-ranking" aria-live="polite"></div>
     <div class="premio__botones">
       <button type="button" class="boton boton--grande" id="otra">🔁 Jugar otra vez</button>
       <a class="boton" href="/navidad">🎄 Volver al calendario</a>
@@ -83,6 +87,7 @@ const { dia } = Astro.props;
     type Frase,
   } from '../../../navidad/motor';
   import type { Juego, Nivel } from '../../../navidad/dias';
+  import { jugadorActual, preguntarJugador, apuntarEstrella, enviarPendientes, type Jugador } from '../../../navidad/ranking';
 
   type Modulo = { iniciar: (c: HTMLElement, p: Partida) => (() => void) | void };
   const cargar: Partial<Record<Juego, () => Promise<Modulo>>> = {
@@ -109,6 +114,33 @@ const { dia } = Astro.props;
   const botonVoz = document.getElementById('voz')!;
   const botonRepetir = document.getElementById('repetir')!;
   const textoInstrucciones = document.getElementById('instrucciones')!;
+
+  const botonJugador = document.getElementById('jugador')!;
+  const premioRanking = document.getElementById('premio-ranking')!;
+
+  // Quién juega (para el ranking): se elige arriba y las estrellas se le apuntan solas
+  const pintarJugador = () => {
+    const j = jugadorActual();
+    botonJugador.textContent = j ? `${j.emoji} ${j.nombre}` : '👤 ¿Quién eres?';
+    botonJugador.setAttribute('aria-label', j ? `Juega ${j.nombre}. Cambiar` : '¿Quién eres?');
+  };
+  pintarJugador();
+  botonJugador.addEventListener('click', async () => {
+    await preguntarJugador();
+    pintarJugador();
+  });
+  void enviarPendientes();
+
+  async function apuntar(j: Jugador, nivel: Nivel, ms?: number) {
+    premioRanking.textContent = `⏳ Apuntando la estrella a ${j.emoji} ${j.nombre}…`;
+    const r = await apuntarEstrella(j, dia, nivel, ms);
+    premioRanking.textContent =
+      r.estado === 'apuntada'
+        ? `🏆 Apuntada a ${j.emoji} ${j.nombre}` + (r.record ? '. ¡Y es el récord de la familia de hoy!' : '')
+        : r.estado === 'pendiente'
+          ? `📶 Sin conexión: se apuntará a ${j.emoji} ${j.nombre} la próxima vez.`
+          : '';
+  }
 
   let instrucciones: Frase | null = null;
   let parar: (() => void) | void;
@@ -204,6 +236,22 @@ const { dia } = Astro.props;
     } else {
       premioTexto.textContent = '¡Has ganado una estrella!';
       void hablar('premio');
+    }
+    premioRanking.textContent = '';
+    const j = jugadorActual();
+    if (j) {
+      void apuntar(j, nivel, ms);
+    } else {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'boton boton--oro';
+      b.textContent = '🏆 Apuntarla al ranking';
+      b.addEventListener('click', async () => {
+        const elegido = await preguntarJugador();
+        pintarJugador();
+        if (elegido) void apuntar(elegido, nivel, ms);
+      });
+      premioRanking.appendChild(b);
     }
     premio.showModal();
   }

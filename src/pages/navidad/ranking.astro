@@ -1,0 +1,104 @@
+---
+import NavidadLayout from '../../navidad/NavidadLayout.astro';
+import { dias, juegos, fechaBonita } from '../../navidad/dias';
+
+// Datos del calendario para pintar los récords (el ranking en sí llega de la API)
+const calendario = dias.map((d) => ({ n: d.n, fecha: fechaBonita(d.fecha), titulo: d.titulo, juego: juegos[d.juego].emoji }));
+---
+
+<NavidadLayout title="Ranking de la familia 🏆">
+  <main class="pagina" id="ranking" data-calendario={JSON.stringify(calendario)}>
+    <div class="barra">
+      <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
+      <button type="button" class="boton jugador" id="jugador">👤 ¿Quién eres?</button>
+    </div>
+
+    <header class="cabecera">
+      <h1>🏆 Ranking de la familia</h1>
+      <p>Una estrella por día y nivel: hasta 75 en total</p>
+    </header>
+
+    <p class="aviso" id="estado">Cargando…</p>
+
+    <section class="tabla" aria-labelledby="general-titulo" hidden id="general">
+      <h2 id="general-titulo">⭐ Estrellas</h2>
+      <ol class="clasificacion" id="clasificacion"></ol>
+    </section>
+
+    <section class="tabla" aria-labelledby="records-titulo" hidden id="records-seccion">
+      <h2 id="records-titulo">⏱️ Récords de Mayores</h2>
+      <p class="tabla__ayuda">El tiempo más rápido de cada día</p>
+      <ol class="records" id="records"></ol>
+    </section>
+  </main>
+</NavidadLayout>
+
+<script>
+  import { formatoTiempo } from '../../navidad/motor';
+  import { jugadorActual, pedirRanking, preguntarJugador, enviarPendientes } from '../../navidad/ranking';
+
+  const main = document.getElementById('ranking')!;
+  const calendario = JSON.parse(main.dataset.calendario!) as Array<{ n: number; fecha: string; titulo: string; juego: string }>;
+  const estado = document.getElementById('estado')!;
+  const botonJugador = document.getElementById('jugador')!;
+  const MEDALLAS = ['🥇', '🥈', '🥉'];
+
+  const escapar = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  const pintarJugador = () => {
+    const j = jugadorActual();
+    botonJugador.textContent = j ? `${j.emoji} ${j.nombre}` : '👤 ¿Quién eres?';
+  };
+  pintarJugador();
+  botonJugador.addEventListener('click', async () => {
+    await preguntarJugador();
+    pintarJugador();
+    void cargar();
+  });
+
+  async function cargar() {
+    try {
+      await enviarPendientes();
+      const r = await pedirRanking();
+      const yo = jugadorActual()?.id;
+
+      const clasificacion = document.getElementById('clasificacion')!;
+      let puesto = 0;
+      let anterior = -1;
+      clasificacion.innerHTML = r.jugadores
+        .map((j, i) => {
+          // Empatados comparten puesto
+          if (j.estrellas !== anterior) puesto = i + 1;
+          anterior = j.estrellas;
+          return `<li class="clasificacion__fila${j.id === yo ? ' clasificacion__fila--yo' : ''}">
+            <span class="clasificacion__puesto">${MEDALLAS[puesto - 1] ?? puesto}</span>
+            <span class="clasificacion__nombre"><span aria-hidden="true">${escapar(j.emoji)}</span> ${escapar(j.nombre)}</span>
+            <span class="clasificacion__total">${j.estrellas} ⭐</span>
+            <span class="clasificacion__detalle">🧸 ${j.peque} · 🎄 ${j.mediano} · ⭐ ${j.mayor}</span>
+          </li>`;
+        })
+        .join('');
+      document.getElementById('general')!.hidden = !r.jugadores.length;
+
+      const porDia = new Map(r.records.map((x) => [x.dia, x]));
+      const abiertos = calendario.filter((d) => d.n <= r.hoy).reverse();
+      document.getElementById('records')!.innerHTML = abiertos
+        .map((d) => {
+          const x = porDia.get(d.n);
+          return `<li class="records__fila${x && x.jugador.id === yo ? ' records__fila--yo' : ''}">
+            <a href="/navidad/dia/${d.n}" class="records__dia">Día ${d.n} · ${d.fecha}<br><span>${d.juego} ${escapar(d.titulo)}</span></a>
+            <span class="records__quien">${x ? `${escapar(x.jugador.emoji)} ${escapar(x.jugador.nombre)} <b>${formatoTiempo(x.ms)}</b>` : '<i>Sin récord</i>'}</span>
+          </li>`;
+        })
+        .join('');
+      document.getElementById('records-seccion')!.hidden = !abiertos.length;
+
+      estado.hidden = r.jugadores.length > 0;
+      estado.textContent = r.hoy === 0 ? 'El calendario empieza el 13 de diciembre. ¡Ve calentando! 🧤' : 'Todavía nadie ha ganado estrellas. ¡Sé el primero! 🌟';
+    } catch {
+      estado.hidden = false;
+      estado.textContent = 'No se ha podido cargar el ranking. Prueba otra vez en un momento.';
+    }
+  }
+  void cargar();
+</script>
