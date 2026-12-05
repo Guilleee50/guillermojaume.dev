@@ -1,7 +1,9 @@
 // Ranking familiar (lado del navegador): quién juega en este dispositivo, enviar estrellas a la
 // API (/navidad/api/, detrás de la clave familiar) y la ventana "¿Quién eres?".
 // Si no hay conexión, las estrellas se guardan como pendientes y se mandan en la siguiente visita.
+// sincronizar() trae del servidor las estrellas del jugador, para verlas en cualquier dispositivo.
 import type { Nivel } from './dias';
+import { guardarProgreso } from './motor';
 
 export interface Jugador {
   id: number;
@@ -104,6 +106,39 @@ export async function enviarPendientes() {
   const quedan: Pendiente[] = [];
   for (const e of lista) if ((await mandar(e)).estado === 'pendiente') quedan.push(e);
   guardar(CLAVE_PENDIENTES, quedan.length ? quedan : null);
+}
+
+/**
+ * Manda lo pendiente y trae las estrellas y récords del jugador elegido. Lo que aún no se ha
+ * podido mandar se suma, para no verlo desaparecer. Devuelve true si ha cambiado la copia;
+ * sin conexión se queda la última. Si el jugador ya no existe (borrado), deja de estar elegido.
+ */
+export async function sincronizar(): Promise<boolean> {
+  const j = jugadorActual();
+  await enviarPendientes();
+  if (!j) return false;
+  let datos: { estrellas: Record<string, Nivel[]>; records: Record<string, number> };
+  try {
+    const r = await fetch(`${API}/estrellas?jugador=${j.id}`, { credentials: 'same-origin' });
+    if (r.status === 404) {
+      if (jugadorActual()?.id === j.id) elegirJugador(null);
+      return true;
+    }
+    if (!r.ok) return false;
+    datos = await r.json();
+  } catch {
+    return false;
+  }
+  if (jugadorActual()?.id !== j.id) return false; // Han cambiado de jugador mientras tanto
+  const { estrellas, records } = datos;
+  for (const p of leer<Pendiente[]>(CLAVE_PENDIENTES, [])) {
+    if (p.jugador !== j.id) continue;
+    const lista = (estrellas[p.dia] ??= []);
+    if (!lista.includes(p.nivel)) lista.push(p.nivel);
+    if (p.ms !== undefined && (records[p.dia] === undefined || p.ms < records[p.dia])) records[p.dia] = p.ms;
+  }
+  guardarProgreso(j.id, estrellas, records);
+  return true;
 }
 
 // ---------- Ventana "¿Quién eres?" ----------

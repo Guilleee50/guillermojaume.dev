@@ -87,7 +87,7 @@ const { dia } = Astro.props;
     type Frase,
   } from '../../../navidad/motor';
   import type { Juego, Nivel } from '../../../navidad/dias';
-  import { jugadorActual, preguntarJugador, apuntarEstrella, enviarPendientes, type Jugador } from '../../../navidad/ranking';
+  import { jugadorActual, preguntarJugador, apuntarEstrella, sincronizar, type Jugador } from '../../../navidad/ranking';
 
   type Modulo = { iniciar: (c: HTMLElement, p: Partida) => (() => void) | void };
   const cargar: Partial<Record<Juego, () => Promise<Modulo>>> = {
@@ -126,10 +126,12 @@ const { dia } = Astro.props;
   };
   pintarJugador();
   botonJugador.addEventListener('click', async () => {
-    await preguntarJugador();
+    if (!(await preguntarJugador())) return;
     pintarJugador();
+    await sincronizar();
   });
-  void enviarPendientes();
+  // Manda lo pendiente y trae las estrellas y récords de quien juega (para "Tu récord")
+  void sincronizar().then(pintarJugador);
 
   async function apuntar(j: Jugador, nivel: Nivel, ms?: number) {
     premioRanking.textContent = `⏳ Apuntando la estrella a ${j.emoji} ${j.nombre}…`;
@@ -249,7 +251,11 @@ const { dia } = Astro.props;
       b.addEventListener('click', async () => {
         const elegido = await preguntarJugador();
         pintarJugador();
-        if (elegido) void apuntar(elegido, nivel, ms);
+        if (!elegido) return;
+        // La estrella se ganó sin jugador: se copia también a la suya
+        ganarEstrella(dia, nivel);
+        if (ms !== undefined) registrarTiempo(dia, ms);
+        void apuntar(elegido, nivel, ms);
       });
       premioRanking.appendChild(b);
     }

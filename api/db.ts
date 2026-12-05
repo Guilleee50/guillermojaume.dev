@@ -163,6 +163,26 @@ export function apuntar(db: DatabaseSync, idJugador: number, dia: number, nivel:
   return { ok: true, nueva: !antes, record };
 }
 
+/** Estrellas (día -> niveles) y mejores tiempos (día -> ms) de un jugador, para verlas en cualquier dispositivo */
+export interface Progreso {
+  estrellas: Record<string, Nivel[]>;
+  records: Record<string, number>;
+}
+
+export function progreso(db: DatabaseSync, idJugador: number): Progreso | undefined {
+  if (!jugador(db, idJugador)) return undefined;
+  const filas = db
+    .prepare(`SELECT dia, nivel, ms FROM estrellas WHERE jugador = ?
+        ORDER BY dia, CASE nivel WHEN 'peque' THEN 0 WHEN 'mediano' THEN 1 ELSE 2 END`)
+    .all(idJugador) as unknown as Array<{ dia: number; nivel: Nivel; ms: number | null }>;
+  const p: Progreso = { estrellas: {}, records: {} };
+  for (const f of filas) {
+    (p.estrellas[f.dia] ??= []).push(f.nivel);
+    if (f.ms !== null) p.records[f.dia] = f.ms;
+  }
+  return p;
+}
+
 export interface Ranking {
   hoy: number;
   jugadores: Array<Jugador & { estrellas: number; peque: number; mediano: number; mayor: number }>;
