@@ -133,7 +133,7 @@ const { dia } = Astro.props;
   // Manda lo pendiente y trae las estrellas y récords de quien juega (para "Tu récord")
   void sincronizar().then(pintarJugador);
 
-  /** Apunta la estrella; devuelve true si ha destapado un trozo del regalo */
+  /** Apunta la estrella; devuelve true si ha destapado un trozo de la imagen sorpresa */
   async function apuntar(j: Jugador, nivel: Nivel, ms?: number): Promise<boolean> {
     premioRanking.textContent = `⏳ Apuntando la estrella a ${j.emoji} ${j.nombre}…`;
     const r = await apuntarEstrella(j, dia, nivel, ms);
@@ -147,7 +147,7 @@ const { dia } = Astro.props;
     const aviso = document.createElement('a');
     aviso.className = 'enlace-regalo enlace-regalo--premio';
     aviso.href = '/navidad/regalo';
-    aviso.innerHTML = '🎁 ¡Has destapado un trozo de la foto del regalo!<small>Toca para verla</small>';
+    aviso.innerHTML = '🖼️ ¡Has destapado un trozo de la imagen sorpresa!<small>Toca para verla</small>';
     premioRanking.after(aviso);
     return true;
   }
@@ -250,7 +250,7 @@ const { dia } = Astro.props;
     document.querySelector('.enlace-regalo--premio')?.remove();
     const j = jugadorActual();
     if (j) {
-      // La voz espera a la API para decir de una vez si también se ha destapado un trozo del regalo
+      // La voz espera a la API para decir de una vez si también se ha destapado un trozo de la imagen
       void apuntar(j, nivel, ms).then((pieza) => {
         if (pieza) void hablar(ms === undefined ? 'premio.pieza' : 'pieza');
         else if (ms === undefined) void hablar('premio');
@@ -260,7 +260,7 @@ const { dia } = Astro.props;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'boton boton--oro';
-      b.textContent = '🏆 Apuntarla (ranking y regalo)';
+      b.textContent = '🏆 Apuntarla (ranking e imagen sorpresa)';
       b.addEventListener('click', async () => {
         const elegido = await preguntarJugador();
         pintarJugador();

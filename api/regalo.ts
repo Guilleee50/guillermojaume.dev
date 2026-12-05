@@ -1,10 +1,10 @@
 /**
- * Regalo escondido de la edición navidad: una foto del escondite dividida en 25 piezas (5×5),
+ * Imagen sorpresa de la edición navidad (en el código, "regalo"): un dibujo dividido en 25 piezas (5×5),
  * una por día del calendario. La pieza del día N se destapa cuando alguien de la familia gana
  * una estrella ese día (cualquier nivel); los días perdidos se recuperan jugándolos después.
- * Con las 25, la foto está completa.
+ * Con las 25, la imagen está completa.
  *
- * La foto nunca está en el repo (es público): la prepara regalo.sh del homelab en un directorio
+ * La imagen nunca está en el repo (es público: sería destripar la sorpresa): la prepara regalo.sh del homelab en un directorio
  * montado en solo lectura (REGALO_DIR, /regalo):
  *   meta.json            {version, ancho, alto, orden}  orden[n-1] = posición (0-24) de la pieza del día n
  *   pieza-00.jpg … 24    las piezas, por posición (fila a fila)

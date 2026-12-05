@@ -1,10 +1,10 @@
 ---
-// Regalo escondido: la foto del escondite, en 25 piezas que destapa la familia ganando estrellas.
-// La foto y las piezas las sirve la API (nunca están en el repo); ver api/regalo.ts
+// Imagen sorpresa: un dibujo navideño en 25 piezas que destapa la familia ganando estrellas.
+// La imagen y las piezas las sirve la API (nunca están en el repo); ver api/regalo.ts
 import NavidadLayout from '../../navidad/NavidadLayout.astro';
 ---
 
-<NavidadLayout title="El regalo escondido 🎁">
+<NavidadLayout title="La imagen sorpresa 🖼️">
   <main class="pagina" id="regalo">
     <div class="barra">
       <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
@@ -12,8 +12,8 @@ import NavidadLayout from '../../navidad/NavidadLayout.astro';
     </div>
 
     <header class="cabecera">
-      <h1>🎁 El regalo escondido</h1>
-      <p>Cada día que alguien de la familia gana una estrella, se destapa un trozo de la foto.<br />Cuando esté entera, ¡sabréis dónde está el regalo!</p>
+      <h1>🖼️ La imagen sorpresa</h1>
+      <p>Cada día que alguien de la familia gana una estrella, se destapa un trozo.<br />¿Qué dibujo será?</p>
     </header>
 
     <p class="aviso" id="estado">Cargando…</p>
@@ -73,10 +73,10 @@ import NavidadLayout from '../../navidad/NavidadLayout.astro';
         })
         .join('');
 
-      contador.textContent = completa ? '🎉 ¡Foto completa! 🎉' : `${hechos.size} de ${total} trozos destapados`;
+      contador.textContent = completa ? '🎉 ¡Imagen completa! 🎉' : `${hechos.size} de ${total} trozos destapados`;
       const faltan = diaEn.filter((d) => !hechos.has(d) && d <= hoy).sort((a, b) => a - b);
       ayuda.textContent = completa
-        ? '¿Sabéis dónde está escondido el regalo? ¡Corred a buscarlo! 🔍'
+        ? '¡Lo habéis conseguido entre toda la familia! ¡Feliz Navidad! 🎄'
         : faltan.length
           ? `Falta una estrella en ${faltan.length === 1 ? 'el día' : 'los días'} ${faltan.join(', ')}. ¡Todavía se pueden jugar!`
           : hoy === 0
@@ -88,7 +88,7 @@ import NavidadLayout from '../../navidad/NavidadLayout.astro';
       seccion.hidden = false;
       if (completa) confeti();
     } catch {
-      estado.textContent = 'No se ha podido cargar el regalo. Prueba otra vez en un momento. 📶';
+      estado.textContent = 'No se ha podido cargar la imagen sorpresa. Prueba otra vez en un momento. 📶';
     }
   }
   void cargar();

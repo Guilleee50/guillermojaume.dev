@@ -77,7 +77,7 @@ export interface Regalo {
   foto: { version: string; ancho: number; alto: number; orden: number[] } | null;
 }
 
-/** Regalo escondido: qué días tienen su pieza destapada y la foto (si ya está preparada) */
+/** Imagen sorpresa: qué días tienen su pieza destapada y la imagen (si ya está preparada) */
 export async function pedirRegalo(): Promise<Regalo> {
   const r = await fetch(`${API}/regalo`, { credentials: 'same-origin' });
   if (!r.ok) throw new Error(String(r.status));
