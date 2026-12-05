@@ -49,7 +49,7 @@ export const juegos: Record<Juego, { nombre: string; emoji: string }> = {
 // en los navegadores, así que no cambiarlas.
 export const niveles: Record<Nivel, { nombre: string; emoji: string; quien: string }> = {
   peque: { nombre: 'Muy fácil', emoji: '🐢', quien: 'Para los más pequeños, con ayuda' },
-  mediano: { nombre: 'Fácil', emoji: '🚲', quien: 'Para los que ya cuentan' },
+  mediano: { nombre: 'Fácil', emoji: '🐇', quien: 'Para los que ya cuentan' },
   mayor: { nombre: 'Normal', emoji: '🚀', quien: 'Con cronómetro, para el resto' },
 };
 

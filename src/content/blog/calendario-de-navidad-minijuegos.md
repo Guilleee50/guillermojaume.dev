@@ -22,7 +22,7 @@ Antes de escribir una línea, decidimos las reglas:
 - **8 tipos de juego** que se repiten a lo largo de los 25 días, cada vez con otro tema: Navidad, invierno, Nochevieja y Reyes.
 - **Tres niveles en cada juego**, y cada uno elige el suyo:
   - 🐢 **Muy fácil**: para los más pequeños, con ayuda. Pocas piezas, objetos grandes y sin perder nunca.
-  - 🚲 **Fácil**: para los que ya cuentan y empiezan a leer.
+  - 🐇 **Fácil**: para los que ya cuentan y empiezan a leer.
   - 🚀 **Normal**: con cronómetro. Lo divertido es picarse con los tiempos de los demás.
 - **Cada día se abre en su fecha**, como un calendario de verdad.
 - **Solo para la familia**: un enlace que se comparte por WhatsApp, sin contraseñas.
