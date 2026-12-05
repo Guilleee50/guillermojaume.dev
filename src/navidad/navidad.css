@@ -552,7 +552,8 @@ html:has(body.navidad) {
 }
 
 /* En Atrapa, la nieve del fondo se confundiría con lo que cae */
-body:has(.cielo) .nieve {
+body:has(.cielo) .nieve,
+body:has(.laberinto) .nieve {
   display: none;
 }
 
