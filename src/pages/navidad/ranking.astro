@@ -26,7 +26,7 @@ const calendario = dias.map((d) => ({ n: d.n, fecha: fechaBonita(d.fecha), titul
     </section>
 
     <section class="tabla" aria-labelledby="records-titulo" hidden id="records-seccion">
-      <h2 id="records-titulo">⏱️ Récords de Mayores</h2>
+      <h2 id="records-titulo">⏱️ Récords del nivel Normal</h2>
       <p class="tabla__ayuda">El tiempo más rápido de cada día</p>
       <ol class="records" id="records"></ol>
     </section>
@@ -35,6 +35,7 @@ const calendario = dias.map((d) => ({ n: d.n, fecha: fechaBonita(d.fecha), titul
 
 <script>
   import { formatoTiempo } from '../../navidad/motor';
+  import { niveles } from '../../navidad/dias';
   import { jugadorActual, pedirRanking, preguntarJugador, enviarPendientes } from '../../navidad/ranking';
 
   const main = document.getElementById('ranking')!;
@@ -74,7 +75,7 @@ const calendario = dias.map((d) => ({ n: d.n, fecha: fechaBonita(d.fecha), titul
             <span class="clasificacion__puesto">${MEDALLAS[puesto - 1] ?? puesto}</span>
             <span class="clasificacion__nombre"><span aria-hidden="true">${escapar(j.emoji)}</span> ${escapar(j.nombre)}</span>
             <span class="clasificacion__total">${j.estrellas} ⭐</span>
-            <span class="clasificacion__detalle">🧸 ${j.peque} · 🎄 ${j.mediano} · ⭐ ${j.mayor}</span>
+            <span class="clasificacion__detalle">${niveles.peque.emoji} ${j.peque} · ${niveles.mediano.emoji} ${j.mediano} · ${niveles.mayor.emoji} ${j.mayor}</span>
           </li>`;
         })
         .join('');

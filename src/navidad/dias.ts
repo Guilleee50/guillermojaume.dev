@@ -45,10 +45,12 @@ export const juegos: Record<Juego, { nombre: string; emoji: string }> = {
   palabras: { nombre: 'Palabras', emoji: '🔤' },
 };
 
+// Los nombres y emojis son lo que se ve; las claves (peque, mediano, mayor) se guardan en la API y
+// en los navegadores, así que no cambiarlas.
 export const niveles: Record<Nivel, { nombre: string; emoji: string; quien: string }> = {
-  peque: { nombre: 'Peque', emoji: '🧸', quien: 'Para los más pequeños, con ayuda' },
-  mediano: { nombre: 'Mediano', emoji: '🎄', quien: 'Para los que ya cuentan' },
-  mayor: { nombre: 'Mayores', emoji: '⭐', quien: 'Con cronómetro, para el resto' },
+  peque: { nombre: 'Muy fácil', emoji: '🐢', quien: 'Para los más pequeños, con ayuda' },
+  mediano: { nombre: 'Fácil', emoji: '🚲', quien: 'Para los que ya cuentan' },
+  mayor: { nombre: 'Normal', emoji: '🚀', quien: 'Con cronómetro, para el resto' },
 };
 
 const PRIMER_DIA = Date.UTC(2026, 11, 13);

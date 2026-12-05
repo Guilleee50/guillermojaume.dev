@@ -21,16 +21,16 @@ Antes de escribir una línea, decidimos las reglas:
 
 - **8 tipos de juego** que se repiten a lo largo de los 25 días, cada vez con otro tema: Navidad, invierno, Nochevieja y Reyes.
 - **Tres niveles en cada juego**, y cada uno elige el suyo:
-  - 🧸 **Peque**: para los más pequeños, con ayuda. Pocas piezas, objetos grandes y sin perder nunca.
-  - 🎄 **Mediano**: para los que ya cuentan y empiezan a leer.
-  - ⭐ **Mayores**: con cronómetro. Lo divertido es picarse con los tiempos de los demás.
+  - 🐢 **Muy fácil**: para los más pequeños, con ayuda. Pocas piezas, objetos grandes y sin perder nunca.
+  - 🚲 **Fácil**: para los que ya cuentan y empiezan a leer.
+  - 🚀 **Normal**: con cronómetro. Lo divertido es picarse con los tiempos de los demás.
 - **Cada día se abre en su fecha**, como un calendario de verdad.
 - **Solo para la familia**: un enlace que se comparte por WhatsApp, sin contraseñas.
 - **Estrellas por cada juego superado**, y un ranking familiar si daba tiempo.
 
 ## Los 8 juegos
 
-| Juego | Peque | Mediano | Mayores |
+| Juego | Muy fácil | Fácil | Normal |
 |---|---|---|---|
 | 🃏 Memory | 2 parejas, viendo las cartas antes | 6 parejas | 12 parejas, cronómetro y movimientos |
 | 🧺 Atrapa | Tocar 8 copos que caen despacio | 12, entre otros dibujos | 30 lo más rápido posible; tocar carbón suma 3 s |
@@ -47,14 +47,14 @@ Fui de uno en uno: programarlo, probarlo, enseñarlo y desplegarlo antes de pasa
 
 ### Los mayores querían más
 
-Al probar los primeros juegos con el nivel Mayores, mi conclusión fue la misma dos veces: **demasiado fácil**. Lo que funcionó para hacerlo difícil sin hacerlo pesado fue:
+Al probar los primeros juegos con el nivel Normal (el de los mayores), mi conclusión fue la misma dos veces: **demasiado fácil**. Lo que funcionó para hacerlo difícil sin hacerlo pesado fue:
 
 - **Más cosas a la vez**: 66 dibujos en Encuentra en vez de 16.
 - **Dibujos que se parecen**: un camello de una joroba y otro de dos, un abeto y un árbol de Navidad, una campana y un timbre.
 - **Penalizar los fallos con tiempo** en vez de con «has perdido»: tocar a lo loco sale caro, pero nadie se queda a medias.
 - **Trampas**: en Sombras, dos sombras no son de ningún dibujo.
 
-A partir de ahí, los niveles Mayores salieron difíciles desde el principio.
+A partir de ahí, los niveles Normal salieron difíciles desde el principio.
 
 ## Una voz que lea las instrucciones
 
@@ -103,7 +103,7 @@ Con los ocho juegos terminados, quedaba lo que más ilusión me hacía: un **ran
 
 - **La primera vez que alguien gana**, la web pregunta **«¿Quién eres?»**: un nombre y un emoji. A partir de ahí, sus estrellas se apuntan solas.
 - **Arriba de cada juego se ve quién juega**, y se cambia con un toque. Si los padres juegan con el peque en su móvil, la estrella puede ir a nombre del peque.
-- **Una página con dos tablas**: quién tiene más estrellas (una por día y nivel, hasta 75) y el **mejor tiempo de cada día** en el nivel Mayores.
+- **Una página con dos tablas**: quién tiene más estrellas (una por día y nivel, hasta 75) y el **mejor tiempo de cada día** en el nivel Normal.
 
 Por dentro es lo mismo que ya funcionaba con los [probadores de motobrief](/blog/motobrief-probadores-ida-y-vuelta):
 
@@ -122,8 +122,8 @@ La base de datos entra en la [copia de seguridad diaria](/blog/copias-de-segurid
 
 - **Lo que se comprueba en el navegador no protege nada.** El bloqueo de fechas y los tiempos mínimos tenían que estar en el servidor. Lo del navegador es solo para que se vea bonito.
 - **Si dos sitios deciden lo mismo, que uno le diga al otro.** El servidor y el navegador calculaban la fecha cada uno por su lado, y no coincidían.
-- **Un juego para niños de 2 años no puede tener forma de perder.** En los niveles Peque no hay fallos ni tiempo: si tocas mal, no pasa nada.
-- **«Más difícil» no es «más rápido».** Lo que hizo divertido el nivel Mayores fue tener que fijarse: dibujos que se parecen y trampas.
+- **Un juego para niños de 2 años no puede tener forma de perder.** En los niveles Muy fácil no hay fallos ni tiempo: si tocas mal, no pasa nada.
+- **«Más difícil» no es «más rápido».** Lo que hizo divertido el nivel Normal fue tener que fijarse: dibujos que se parecen y trampas.
 - **Ver jugar al ordenador encuentra fallos que los tests no ven.** Las capturas descubrieron problemas de tamaño y de capas que no daban ningún error.
 - **Las voces de los móviles suenan a robot.** Generar el audio de antemano con una voz buena cuesta un script y menos de 1 MB, y cambia mucho la experiencia.
 
