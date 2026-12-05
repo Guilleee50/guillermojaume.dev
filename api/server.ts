@@ -4,9 +4,11 @@
  *
  *   GET  /navidad/api/jugadores   [{id, nombre, emoji}]
  *   POST /navidad/api/jugadores   {nombre, emoji} -> 201 jugador; 409 {jugador} si el nombre existe
- *   POST /navidad/api/estrellas   {jugador, dia, nivel, ms?} -> 200 {nueva, record};
+ *   POST /navidad/api/estrellas   {jugador, dia, nivel, ms?} -> 200 {nueva, record, pieza};
  *                                 403 día aún cerrado, 404 jugador, 400 lo demás
  *   GET  /navidad/api/estrellas?jugador=N  {estrellas: {dia: [niveles]}, records: {dia: ms}}; 404 jugador
+ *   GET  /navidad/api/regalo      {total, lado, destapados: [días], foto: {version, ancho, alto, orden} | null}
+ *   GET  /navidad/api/regalo/pieza/N  JPEG de la pieza del día N si está destapado; 403 si no, 404 sin foto
  *   GET  /navidad/api/ranking     {hoy, jugadores: [... estrellas], records: [{dia, ms, jugador}]}
  *   GET  /salud                   healthcheck del contenedor
  *
@@ -15,7 +17,8 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
-import { abrir, apuntar, crearJugador, EMOJIS, jugadores, NombreRepetido, progreso, ranking } from './db.ts';
+import { abrir, apuntar, crearJugador, diaHoy, EMOJIS, jugadores, NombreRepetido, progreso, ranking } from './db.ts';
+import { estadoRegalo, pieza } from './regalo.ts';
 
 const MAX_BODY = 1024;
 
@@ -43,7 +46,7 @@ async function leerJson(req: IncomingMessage): Promise<Record<string, unknown> |
   }
 }
 
-export function manejador(db: DatabaseSync) {
+export function manejador(db: DatabaseSync, dirRegalo = process.env.REGALO_DIR ?? '/regalo') {
   return async (req: IncomingMessage, res: ServerResponse) => {
     const [ruta, consulta = ''] = (req.url ?? '').split('?', 2);
     const metodo = req.method ?? '';
@@ -70,7 +73,7 @@ export function manejador(db: DatabaseSync) {
           return enviar(res, 400, { error: 'datos' });
         const ms = d.ms === undefined || d.ms === null ? undefined : Number(d.ms);
         const r = apuntar(db, d.jugador as number, d.dia as number, d.nivel, ms);
-        if (r.ok) return enviar(res, 200, { nueva: r.nueva, record: r.record });
+        if (r.ok) return enviar(res, 200, { nueva: r.nueva, record: r.record, pieza: r.pieza });
         return enviar(res, r.error === 'cerrado' ? 403 : r.error === 'jugador' ? 404 : 400, { error: r.error });
       }
 
@@ -79,6 +82,18 @@ export function manejador(db: DatabaseSync) {
         if (!/^\d{1,9}$/.test(id)) return enviar(res, 400, { error: 'datos' });
         const p = progreso(db, Number(id));
         return p ? enviar(res, 200, p) : enviar(res, 404, { error: 'jugador' });
+      }
+
+      if (ruta === '/navidad/api/regalo' && metodo === 'GET') return enviar(res, 200, estadoRegalo(db, dirRegalo, diaHoy()));
+
+      const p = /^\/navidad\/api\/regalo\/pieza\/([1-9]|1\d|2[0-5])$/.exec(ruta);
+      if (p && metodo === 'GET') {
+        const r = pieza(db, dirRegalo, Number(p[1]), diaHoy());
+        if (r === 'cerrada') return enviar(res, 403, { error: 'cerrada' });
+        if (r === 'sin-foto') return enviar(res, 404, { error: 'sin-foto' });
+        // La URL lleva ?v=<versión de la foto>: el navegador puede guardarla (solo él, no Cloudflare)
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': r.length, 'Cache-Control': 'private, max-age=2592000' });
+        return res.end(r);
       }
 
       if (ruta === '/navidad/api/ranking' && metodo === 'GET') return enviar(res, 200, ranking(db));

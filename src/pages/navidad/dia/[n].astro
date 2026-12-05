@@ -133,7 +133,8 @@ const { dia } = Astro.props;
   // Manda lo pendiente y trae las estrellas y récords de quien juega (para "Tu récord")
   void sincronizar().then(pintarJugador);
 
-  async function apuntar(j: Jugador, nivel: Nivel, ms?: number) {
+  /** Apunta la estrella; devuelve true si ha destapado un trozo de la imagen sorpresa */
+  async function apuntar(j: Jugador, nivel: Nivel, ms?: number): Promise<boolean> {
     premioRanking.textContent = `⏳ Apuntando la estrella a ${j.emoji} ${j.nombre}…`;
     const r = await apuntarEstrella(j, dia, nivel, ms);
     premioRanking.textContent =
@@ -142,6 +143,13 @@ const { dia } = Astro.props;
         : r.estado === 'pendiente'
           ? `📶 Sin conexión: se apuntará a ${j.emoji} ${j.nombre} la próxima vez.`
           : '';
+    if (r.estado !== 'apuntada' || !r.pieza) return false;
+    const aviso = document.createElement('a');
+    aviso.className = 'enlace-regalo enlace-regalo--premio';
+    aviso.href = '/navidad/regalo';
+    aviso.innerHTML = '🖼️ ¡Has destapado un trozo de la imagen sorpresa!<small>Toca para verla</small>';
+    premioRanking.after(aviso);
+    return true;
   }
 
   let instrucciones: Frase | null = null;
@@ -193,7 +201,7 @@ const { dia } = Astro.props;
   async function empezar() {
     premio.close();
     callar();
-    precargarVoz('premio');
+    precargarVoz('premio', 'premio.pieza', 'pieza');
     if (parar) parar();
     const nivel = nivelActual();
     botonesNivel.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nivel === nivel)));
@@ -237,17 +245,22 @@ const { dia } = Astro.props;
         : `Tiempo: ${formatoTiempo(ms)}. Tu récord: ${formatoTiempo(anterior!)}`;
     } else {
       premioTexto.textContent = '¡Has ganado una estrella!';
-      void hablar('premio');
     }
     premioRanking.textContent = '';
+    document.querySelector('.enlace-regalo--premio')?.remove();
     const j = jugadorActual();
     if (j) {
-      void apuntar(j, nivel, ms);
+      // La voz espera a la API para decir de una vez si también se ha destapado un trozo de la imagen
+      void apuntar(j, nivel, ms).then((pieza) => {
+        if (pieza) void hablar(ms === undefined ? 'premio.pieza' : 'pieza');
+        else if (ms === undefined) void hablar('premio');
+      });
     } else {
+      if (ms === undefined) void hablar('premio');
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'boton boton--oro';
-      b.textContent = '🏆 Apuntarla al ranking';
+      b.textContent = '🏆 Apuntarla (ranking e imagen sorpresa)';
       b.addEventListener('click', async () => {
         const elegido = await preguntarJugador();
         pintarJugador();
@@ -255,7 +268,7 @@ const { dia } = Astro.props;
         // La estrella se ganó sin jugador: se copia también a la suya
         ganarEstrella(dia, nivel);
         if (ms !== undefined) registrarTiempo(dia, ms);
-        void apuntar(elegido, nivel, ms);
+        if (await apuntar(elegido, nivel, ms)) void hablar('pieza');
       });
       premioRanking.appendChild(b);
     }

@@ -70,6 +70,22 @@ export async function pedirRanking(): Promise<Ranking> {
   return r.json();
 }
 
+export interface Regalo {
+  total: number;
+  lado: number;
+  destapados: number[];
+  foto: { version: string; ancho: number; alto: number; orden: number[] } | null;
+}
+
+/** Imagen sorpresa: qué días tienen su pieza destapada y la imagen (si ya está preparada) */
+export async function pedirRegalo(): Promise<Regalo> {
+  const r = await fetch(`${API}/regalo`, { credentials: 'same-origin' });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+export const urlPieza = (dia: number, version: string) => `${API}/regalo/pieza/${dia}?v=${version}`;
+
 /** Crea un jugador; si el nombre ya existe, devuelve ese (es la misma persona en otro móvil) */
 export async function crearJugador(nombre: string, emoji: string): Promise<Jugador> {
   const r = await post('/jugadores', { nombre, emoji });
@@ -77,12 +93,15 @@ export async function crearJugador(nombre: string, emoji: string): Promise<Jugad
   throw new Error(r.status === 400 ? 'nombre' : 'red');
 }
 
-export type Envio = { estado: 'apuntada'; record: boolean } | { estado: 'pendiente' } | { estado: 'rechazada' };
+export type Envio = { estado: 'apuntada'; record: boolean; pieza: boolean } | { estado: 'pendiente' } | { estado: 'rechazada' };
 
 async function mandar(e: Pendiente): Promise<Envio> {
   try {
     const r = await post('/estrellas', e);
-    if (r.ok) return { estado: 'apuntada', record: (await r.json()).record === true };
+    if (r.ok) {
+      const d = await r.json();
+      return { estado: 'apuntada', record: d.record === true, pieza: d.pieza === true };
+    }
     // 4xx: no vale (jugador borrado, día cerrado, tiempo imposible): no se reintenta
     if (r.status >= 400 && r.status < 500 && r.status !== 429) return { estado: 'rechazada' };
   } catch {

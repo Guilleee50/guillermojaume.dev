@@ -2,7 +2,7 @@
 # Se construye desde la raíz del repo: usa api/ y el calendario de src/navidad/dias.ts.
 FROM node:24-alpine
 WORKDIR /app
-COPY api/db.ts api/server.ts api/cli.ts ./api/
+COPY api/db.ts api/server.ts api/cli.ts api/regalo.ts ./api/
 COPY src/navidad/dias.ts ./src/navidad/
 # /data es el volumen de la base de datos: al crearse hereda este dueño (node, 1000)
 RUN mkdir /data && chown node:node /data

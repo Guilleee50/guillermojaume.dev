@@ -31,6 +31,8 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
       </div>
     </section>
 
+    <a class="enlace-regalo" href="/navidad/regalo">🖼️ La imagen sorpresa<small id="regalo-cuenta">Destápala entre toda la familia</small></a>
+
     <nav class="calendario" aria-label="Días del calendario">
       {
         dias.map((d) => (
@@ -55,7 +57,7 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
 <script>
   import { nivelActual, elegirNivel, estrellas, hoyMadrid } from '../../navidad/motor';
   import { niveles, type Nivel } from '../../navidad/dias';
-  import { jugadorActual, preguntarJugador, sincronizar } from '../../navidad/ranking';
+  import { jugadorActual, pedirRegalo, preguntarJugador, sincronizar } from '../../navidad/ranking';
 
   // Niveles
   const botones = document.querySelectorAll<HTMLButtonElement>('.nivel');
@@ -103,7 +105,8 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
     }
   }
   pintarEstrellas();
-  void sincronizar().then((cambio) => cambio && pintarEstrellas());
+  const sincronizado = sincronizar();
+  void sincronizado.then((cambio) => cambio && pintarEstrellas());
   botonJugador.addEventListener('click', async () => {
     if (!(await preguntarJugador())) return;
     pintarEstrellas();
@@ -113,6 +116,16 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
   if (diaHoy > 0 && !document.querySelector('.puerta--hoy')) {
     puertas[diaHoy - 1]?.classList.add('puerta--hoy');
   }
+
+  // Cuántos trozos de la imagen sorpresa lleva la familia
+  void sincronizado
+    .then(pedirRegalo)
+    .then((r) => {
+      if (r.destapados.length)
+        document.getElementById('regalo-cuenta')!.textContent =
+          r.destapados.length === r.total ? '🎉 ¡Imagen completa! Ven a verla' : `${r.destapados.length} de ${r.total} trozos destapados`;
+    })
+    .catch(() => {});
 
   // Aviso de cuenta atrás
   const primero = puertas[0].dataset.fecha!;

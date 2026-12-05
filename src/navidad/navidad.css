@@ -1333,3 +1333,114 @@ body:has(.laberinto) .nieve {
   color: var(--oro);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Imagen sorpresa (regalo) ---------- */
+
+.regalo {
+  max-width: 32rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+.regalo__contador {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--oro);
+  margin: 0 0 0.8rem;
+}
+.regalo__foto {
+  display: grid;
+  grid-template-columns: repeat(var(--lado, 5), 1fr);
+  grid-template-rows: repeat(var(--lado, 5), 1fr);
+  gap: 3px;
+  width: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 3px solid var(--oro);
+  background: var(--noche);
+}
+.regalo__foto--completa {
+  gap: 0;
+  animation: regalo-brillo 1.6s ease-in-out 3;
+}
+@keyframes regalo-brillo {
+  50% {
+    box-shadow: 0 0 2.5rem var(--oro);
+  }
+}
+.regalo__pieza {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+img.regalo__pieza {
+  display: block;
+  animation: regalo-aparece 0.6s ease-out;
+}
+@keyframes regalo-aparece {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.regalo__pieza--tapada {
+  /* Papel de regalo: rayas rojas y blancas */
+  background: repeating-linear-gradient(45deg, var(--rojo) 0 10px, var(--rojo-oscuro) 10px 20px);
+  font-size: clamp(1rem, 6vw, 1.8rem);
+  line-height: 1;
+}
+.regalo__pieza--tapada small {
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-top: 0.15rem;
+}
+.regalo__pieza--futura {
+  filter: grayscale(0.7) brightness(0.7);
+}
+.regalo__pieza--hecha {
+  background: var(--verde);
+  font-size: 1.5rem;
+}
+.regalo__ayuda {
+  margin: 0.8rem 0 0;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .regalo__foto--completa,
+  img.regalo__pieza {
+    animation: none;
+  }
+}
+
+/* Enlace a la imagen sorpresa en el calendario y en el premio (.navidad a lo pintaría de oro sobre oro) */
+.navidad .enlace-regalo {
+  color: #3b2a00;
+}
+.enlace-regalo {
+  display: block;
+  max-width: 32rem;
+  margin: 0 auto 1.2rem;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-decoration: none;
+  background: var(--oro);
+  box-shadow: 0 4px 0 #b88a12;
+}
+.enlace-regalo small {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.enlace-regalo--premio {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
