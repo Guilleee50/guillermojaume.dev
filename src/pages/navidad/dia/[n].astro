@@ -18,6 +18,7 @@ const { dia } = Astro.props;
     data-listo={String(dia.listo)}
     data-dibujos={JSON.stringify(temas[dia.tema])}
     data-objetivo={dia.emoji}
+    data-tema={dia.tema}
   >
     <div class="barra">
       <a class="boton" href="/navidad" aria-label="Volver al calendario">← 🎄</a>
@@ -92,6 +93,7 @@ const { dia } = Astro.props;
     simon: () => import('../../../navidad/juegos/simon'),
     sombras: () => import('../../../navidad/juegos/sombras'),
     laberinto: () => import('../../../navidad/juegos/laberinto'),
+    palabras: () => import('../../../navidad/juegos/palabras'),
   };
 
   const main = document.getElementById('dia')!;
@@ -176,6 +178,7 @@ const { dia } = Astro.props;
       dia,
       dibujos,
       objetivo: main.dataset.objetivo!,
+      tema: main.dataset.tema!,
       instrucciones: (f) => {
         instrucciones = f;
         textoInstrucciones.textContent = textoDe(f);
