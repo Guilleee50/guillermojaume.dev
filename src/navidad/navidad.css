@@ -1157,3 +1157,179 @@ body:has(.laberinto) .nieve {
   background: var(--oro);
   color: #1a1a1a;
 }
+
+/* ---------- Ranking: quién juega ---------- */
+
+.barra--fin {
+  justify-content: flex-end;
+}
+.navidad .jugador {
+  max-width: 9.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: inline-block;
+  line-height: 2.2rem;
+}
+.premio__ranking {
+  margin: -0.4rem 0 1rem;
+  font-weight: 700;
+  color: #6b4d00;
+}
+.premio__ranking:empty {
+  display: none;
+}
+.jugadores__ayuda {
+  color: #4a5368;
+}
+.jugadores__lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.navidad .jugadores__jugador {
+  min-height: 3rem;
+  padding: 0.4rem 0.9rem;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: #e6e9f0;
+  color: #1a1a1a;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.navidad .jugadores__jugador[aria-pressed='true'] {
+  border-color: var(--oro);
+  background: #fff4cf;
+}
+.navidad .jugadores__jugador--nuevo {
+  background: transparent;
+  border: 2px dashed #9aa3b5;
+}
+.jugadores__nuevo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+  text-align: left;
+  font-weight: 700;
+}
+.jugadores__nuevo input {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid #c5cbd8;
+  border-radius: 0.8rem;
+  font: inherit;
+  font-size: 1.2rem;
+}
+.jugadores__emojis {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.25rem;
+}
+.navidad .jugadores__emoji {
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 0.6rem;
+  background: transparent;
+  font-size: 1.5rem;
+  padding: 0;
+}
+.navidad .jugadores__emoji[aria-checked='true'] {
+  border-color: var(--oro);
+  background: #fff4cf;
+}
+.jugadores__error {
+  margin: 0;
+  color: #b3261e;
+}
+
+/* ---------- Ranking: página ---------- */
+
+.tabla {
+  max-width: 32rem;
+  margin: 0 auto 2rem;
+}
+.tabla h2 {
+  text-align: center;
+  margin: 0.5rem 0;
+}
+.tabla__ayuda {
+  text-align: center;
+  margin: -0.3rem 0 0.8rem;
+  opacity: 0.8;
+}
+.clasificacion,
+.records {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.clasificacion__fila {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  gap: 0 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.1);
+}
+.clasificacion__fila--yo,
+.records__fila--yo {
+  outline: 3px solid var(--oro);
+}
+.clasificacion__puesto {
+  grid-row: span 2;
+  font-size: 1.6rem;
+  text-align: center;
+  font-weight: 800;
+}
+.clasificacion__nombre {
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.clasificacion__total {
+  grid-row: span 2;
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.clasificacion__detalle {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.records__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.1);
+}
+.records__dia {
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.records__dia span {
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: 1;
+}
+.records__quien {
+  text-align: right;
+  font-weight: 700;
+}
+.records__quien b {
+  display: block;
+  color: var(--oro);
+  font-variant-numeric: tabular-nums;
+}
