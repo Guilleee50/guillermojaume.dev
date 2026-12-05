@@ -17,7 +17,7 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
     <p class="aviso" id="aviso" hidden></p>
 
     <section class="quien" aria-labelledby="quien-titulo">
-      <h2 id="quien-titulo">¿Quién juega?</h2>
+      <h2 id="quien-titulo">¿Qué nivel?</h2>
       <div class="quien__botones">
         {
           Object.entries(niveles).map(([id, n]) => (
@@ -122,7 +122,7 @@ import { dias, niveles, fechaBonita } from '../../navidad/dias';
     aviso.innerHTML = `El calendario empieza el <strong>13 de diciembre</strong>.<br>¡Faltan <strong>${faltan}</strong> ${faltan === 1 ? 'día' : 'días'}!`;
     aviso.hidden = false;
   } else if (!nivelActual()) {
-    aviso.textContent = 'Primero elige quién juega 👇 y luego abre la puerta de hoy.';
+    aviso.textContent = 'Primero elige tu nivel 👇 y luego abre la puerta de hoy.';
     aviso.hidden = false;
   }
 </script>
