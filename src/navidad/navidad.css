@@ -552,7 +552,8 @@ html:has(body.navidad) {
 }
 
 /* En Atrapa, la nieve del fondo se confundiría con lo que cae */
-body:has(.cielo) .nieve {
+body:has(.cielo) .nieve,
+body:has(.laberinto) .nieve {
   display: none;
 }
 
@@ -938,4 +939,77 @@ body:has(.cielo) .nieve {
 .navidad .sombras__bandeja--mayor .sombras__dibujo {
   width: calc((100% - 1rem) / 6);
   font-size: clamp(1.7rem, 9vw, 2.4rem);
+}
+
+/* ---------- Laberinto ---------- */
+
+.laberinto {
+  --pared: 3px solid var(--nieve);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), 1fr);
+  grid-template-rows: repeat(var(--filas), 1fr);
+  aspect-ratio: var(--columnas) / var(--filas);
+  margin: 0 auto;
+  border-radius: 0.6rem;
+  background: rgb(255 255 255 / 0.06);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.laberinto--mayor {
+  --pared: 2px solid var(--nieve);
+}
+.laberinto__casilla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1;
+}
+.laberinto--peque .laberinto__casilla {
+  font-size: clamp(2.4rem, 14vw, 3.4rem);
+}
+.laberinto--mediano .laberinto__casilla {
+  font-size: clamp(1.4rem, 8vw, 2rem);
+}
+.laberinto--mayor .laberinto__casilla {
+  font-size: clamp(0.9rem, 4.6vw, 1.3rem);
+}
+.pn { border-top: var(--pared); }
+.pe { border-right: var(--pared); }
+.ps { border-bottom: var(--pared); }
+.po { border-left: var(--pared); }
+.laberinto__pista::after {
+  content: '✨';
+  font-size: 50%;
+  opacity: 0.8;
+}
+.laberinto__pisada {
+  background: rgb(246 196 69 / 0.16);
+}
+.laberinto__estrella {
+  animation: brilla 1.2s ease-in-out infinite;
+}
+.laberinto__jugador {
+  position: absolute;
+  translate: -50% -50%;
+  line-height: 1;
+  pointer-events: none;
+  transition: left 0.12s, top 0.12s;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
+  z-index: 2;
+}
+.laberinto--peque .laberinto__jugador {
+  font-size: clamp(2.6rem, 15vw, 3.6rem);
+}
+.laberinto--mediano .laberinto__jugador {
+  font-size: clamp(1.6rem, 9vw, 2.2rem);
+}
+.laberinto--mayor .laberinto__jugador {
+  font-size: clamp(1rem, 5.5vw, 1.5rem);
+}
+.laberinto--hecho {
+  box-shadow: 0 0 2rem var(--oro);
 }
