@@ -917,3 +917,25 @@ body:has(.cielo) .nieve {
   width: clamp(3.8rem, 20vw, 5rem);
   font-size: clamp(2.6rem, 13vw, 3.4rem);
 }
+
+/* Sombras, mayores: 14 sombras en 5 columnas y 12 dibujos en 2 filas de 6 */
+.sombras--mayor {
+  grid-template-columns: repeat(5, 1fr);
+  width: min(100%, 26rem);
+  gap: 0.4rem;
+}
+.navidad .sombras--mayor .sombra {
+  border-radius: 0.8rem;
+}
+.navidad .sombras--mayor .sombra__forma {
+  font-size: clamp(1.6rem, 9vw, 2.3rem);
+}
+.navidad .sombras__bandeja--mayor {
+  width: min(100%, 26rem);
+  gap: 0.2rem;
+  padding: 0.4rem;
+}
+.navidad .sombras__bandeja--mayor .sombras__dibujo {
+  width: calc((100% - 1rem) / 6);
+  font-size: clamp(1.7rem, 9vw, 2.4rem);
+}

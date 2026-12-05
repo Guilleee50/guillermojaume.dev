@@ -1,15 +1,20 @@
 // Sombras: llevar cada dibujo a su sombra (arrastrándolo, o tocando el dibujo y luego la sombra).
 //   peque   4 rondas: un dibujo y 2 sombras grandes
 //   mediano 4 dibujos y sus 4 sombras
-//   mayor   8 dibujos que se parecen de dos en dos (🐪/🐫, 🌛/🌜…); cronómetro y cada fallo suma 3 s
+//   mayor   12 dibujos que se parecen de dos en dos (🐪/🐫, 🎄/🌲…), sombras giradas y 2 sombras
+//           trampa que no son de nadie; cronómetro y cada fallo suma 5 s
 import { barajar, campana, sonidos, formatoTiempo, esperar, type Partida } from '../motor';
 
-// Parejas con sombras parecidas pero distinguibles
+// Parejas con sombras parecidas pero distinguibles aunque estén giradas
+// (sin 🌛/🌜: girada, una luna es igual que la otra)
 const PAREJAS: Array<[string, string]> = [
-  ['🌛', '🌜'], ['🎄', '🌲'], ['⭐', '🌟'], ['🔔', '🛎️'], ['🐧', '🐦'], ['🧤', '🧦'], ['🦌', '🐐'],
-  ['⛄', '☃️'], ['🍪', '🥠'], ['🎁', '📦'], ['🐪', '🐫'], ['👑', '🎩'], ['🥐', '🥖'], ['☕', '🍵'],
+  ['🎄', '🌲'], ['⭐', '🌟'], ['🔔', '🛎️'], ['🐧', '🐦'], ['🧤', '🧦'], ['🦌', '🐐'], ['⛄', '☃️'],
+  ['🍪', '🥠'], ['🎁', '📦'], ['🐪', '🐫'], ['👑', '🎩'], ['🥐', '🥖'], ['☕', '🍵'], ['🧸', '🐻'],
+  ['🎺', '📯'], ['🕯️', '🪔'], ['🏰', '🏯'], ['🎅', '🤶'],
 ];
-const PENALIZACION = 3000;
+const PAREJAS_MAYOR = 6;
+const TRAMPAS = 2;
+const PENALIZACION = 5000;
 
 export function iniciar(cont: HTMLElement, p: Partida) {
   cont.innerHTML = '';
@@ -27,13 +32,17 @@ export function iniciar(cont: HTMLElement, p: Partida) {
   // Qué hacer cuando se suelta/elige un dibujo sobre una sombra
   let alSoltar: (dibujo: HTMLButtonElement, sombra: HTMLElement) => void = () => {};
 
-  function pintarSombras(lista: string[]) {
+  function pintarSombras(lista: string[], girar = false) {
     sombras.innerHTML = '';
     return lista.map((d) => {
       const s = document.createElement('div');
       s.className = 'sombra';
       s.dataset.dibujo = d;
       s.innerHTML = `<span class="sombra__forma" aria-hidden="true">${d}</span>`;
+      if (girar) {
+        const forma = s.firstElementChild as HTMLElement;
+        forma.style.rotate = `${30 + Math.random() * 300}deg`; // nunca casi derecha
+      }
       s.setAttribute('role', 'button');
       s.setAttribute('aria-label', 'Sombra');
       sombras.appendChild(s);
@@ -156,8 +165,8 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     }
   }
 
-  function juntos(dibujos: string[], cronometro: boolean) {
-    pintarSombras(barajar(dibujos));
+  function juntos(dibujos: string[], cronometro: boolean, trampas: string[] = []) {
+    pintarSombras(barajar([...dibujos, ...trampas]), cronometro);
     pintarDibujos(barajar(dibujos));
     let hechos = 0;
     let castigo = 0;
@@ -187,7 +196,7 @@ export function iniciar(cont: HTMLElement, p: Partida) {
           castigo += PENALIZACION;
           const t = document.createElement('span');
           t.className = 'sombras__castigo';
-          t.textContent = '+3 s';
+          t.textContent = `+${PENALIZACION / 1000} s`;
           s.appendChild(t);
           setTimeout(() => t.remove(), 700);
           pintar();
@@ -202,7 +211,10 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     const otros = barajar(p.dibujos.filter((d) => d !== p.objetivo));
     juntos([p.objetivo, ...otros.slice(0, 3)], false);
   } else {
-    juntos(barajar(PAREJAS).slice(0, 4).flat(), true);
+    const parejas = barajar(PAREJAS);
+    // Trampas: un dibujo de cada una de otras parejas que no salen
+    const trampas = parejas.slice(PAREJAS_MAYOR, PAREJAS_MAYOR + TRAMPAS).map((par) => barajar(par)[0]);
+    juntos(parejas.slice(0, PAREJAS_MAYOR).flat(), true, trampas);
   }
 
   return () => {
