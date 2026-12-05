@@ -284,6 +284,8 @@ export interface Partida {
   dibujos: readonly string[];
   /** Dibujo protagonista del día (p. ej. ❄️ en "Atrapa los copos") */
   objetivo: string;
+  /** Tema del día (navidad, invierno, fiesta, reyes) */
+  tema: string;
   /** Llamar al terminar; ms solo en el nivel de mayores (cronómetro) */
   alGanar: (ms?: number) => void;
   /** Frase de instrucciones (de frases.json): se muestra escrita y se dice en voz alta */
