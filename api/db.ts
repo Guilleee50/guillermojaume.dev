@@ -75,7 +75,6 @@ export function abrir(ruta: string): DatabaseSync {
   const db = new DatabaseSync(ruta);
   db.exec(`
     PRAGMA foreign_keys = ON;
-    PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS jugadores (
       id      INTEGER PRIMARY KEY,
       nombre  TEXT NOT NULL,
