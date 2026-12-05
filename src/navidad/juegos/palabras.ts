@@ -31,6 +31,8 @@ const SOPA = [
 const LADO = 12;
 const N_SOPA = 8;
 const ABC = 'ABCDEFGHIJLMNOPRSTUVZÑ';
+// Tonos bien distintos para cada palabra encontrada (rojo, azul, verde, amarillo, morado…)
+const TONOS = [0, 210, 120, 45, 280, 175, 330, 90];
 const DIRECCIONES = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
 
 interface Colocada {
@@ -276,7 +278,7 @@ export function iniciar(cont: HTMLElement, p: Partida) {
       colorN++;
       sel.forEach((i) => {
         celdas[i].classList.add('sopa__letra--hallada');
-        celdas[i].style.setProperty('--tono', String((colorN * 47) % 360));
+        celdas[i].style.setProperty('--tono', String(TONOS[(colorN - 1) % TONOS.length]));
       });
       fichasLista.get(hallada)!.classList.add('sopa__palabra--hallada');
       campana(523 * Math.pow(2, colorN / 12));
