@@ -11,6 +11,9 @@ interface Props {
 
 const { lang, esHref = '/', enHref = '/en' } = Astro.props;
 const t = content[lang].nav;
+// Luces de Navidad (solo con la clase "navidad" en <html>): sobran bombillas a propósito,
+// el contenedor recorta las que no caben
+const luces = Array.from({ length: 90 }, (_, i) => i);
 ---
 
 <header class="fixed top-0 inset-x-0 z-50 border-b border-zinc-800/60 bg-zinc-950/80 backdrop-blur-sm">
@@ -102,6 +105,10 @@ const t = content[lang].nav;
     </div>
   </div>
 
+  <div class="luces" aria-hidden="true">
+    {luces.map((i) => <span class={`l${i % 4}`} style={`animation-delay: ${((i * 7) % 12) * -0.25}s`}></span>)}
+  </div>
+
   <!-- Mobile menu panel -->
   <div
     id="mobile-menu"
@@ -125,6 +132,48 @@ const t = content[lang].nav;
     </nav>
   </div>
 </header>
+
+<style>
+  .luces {
+    display: none;
+  }
+  :global(html.navidad) .luces {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3.5rem; /* el borde inferior de la barra (h-14) */
+    height: 8px;
+    margin-top: -4px;
+    display: flex;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 0 11px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .luces span {
+    flex: none;
+    width: 5px;
+    height: 7px;
+    border-radius: 50% 50% 45% 45%;
+    opacity: 0.35;
+    animation: brillo 3s ease-in-out infinite;
+  }
+  .luces .l0 { background: #f87171; --brillo: #f87171; }
+  .luces .l1 { background: #4ade80; --brillo: #4ade80; }
+  .luces .l2 { background: #facc15; --brillo: #facc15; }
+  .luces .l3 { background: #22d3ee; --brillo: #22d3ee; }
+  @keyframes brillo {
+    0%, 100% { opacity: 0.35; box-shadow: none; }
+    50% { opacity: 1; box-shadow: 0 0 6px 1px var(--brillo); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .luces span {
+      animation: none;
+      opacity: 0.8;
+    }
+  }
+</style>
 
 <script>
   const btn = document.getElementById('menu-btn')!;

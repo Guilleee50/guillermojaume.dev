@@ -12,10 +12,13 @@ const t = content[lang].hero;
 
 <section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
   <div class="dot-grid absolute inset-0 opacity-60"></div>
+  <canvas id="nieve" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
   <div class="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-zinc-950 to-transparent"></div>
 
   <div class="relative z-10 mx-auto max-w-5xl px-6 pt-14 pb-24 w-full">
-    <p class="font-mono text-cyan-400 text-sm mb-5 tracking-wide">{t.prompt}</p>
+    <p class="font-mono text-cyan-400 text-sm mb-5 tracking-wide">
+      <span class="prompt-normal">{t.prompt}</span><span class="prompt-navidad">{t.promptNavidad}</span>
+    </p>
 
     <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-zinc-100 leading-none mb-5">
       Guillermo<br />Jaume Murciano
@@ -70,8 +73,114 @@ const t = content[lang].hero;
 </section>
 
 <style>
+  #nieve,
+  .prompt-navidad {
+    display: none;
+  }
+  :global(html.navidad) #nieve {
+    display: block;
+  }
+  :global(html.navidad) .prompt-navidad {
+    display: inline;
+  }
+  :global(html.navidad) .prompt-normal {
+    display: none;
+  }
   .dot-grid {
     background-image: radial-gradient(circle, #27272a 1px, transparent 1px);
     background-size: 24px 24px;
   }
 </style>
+
+<script>
+  // Nieve de Navidad: algunos puntos de la cuadrícula del fondo (cada 24 px) se sueltan y caen.
+  // Solo con la clase "navidad" en <html>; parada fuera de pantalla o con la pestaña oculta,
+  // y quieta si el sistema pide reducir el movimiento.
+  const canvas = document.getElementById('nieve') as HTMLCanvasElement | null;
+  if (canvas && document.documentElement.classList.contains('navidad')) {
+    const ctx = canvas.getContext('2d')!;
+    const quieta = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const CELDA = 24;
+    type Copo = { x: number; y: number; r: number; v: number; fase: number; a: number; cian: boolean };
+    let copos: Copo[] = [];
+    let ancho = 0;
+    let alto = 0;
+    let visible = true;
+    let pedido = 0;
+    let anterior = 0;
+
+    const nuevo = (arriba: boolean): Copo => ({
+      // Sale de un punto de la cuadrícula (centro de cada celda)
+      x: Math.floor(Math.random() * (ancho / CELDA)) * CELDA + CELDA / 2,
+      y: arriba ? -4 : Math.floor(Math.random() * (alto / CELDA)) * CELDA + CELDA / 2,
+      r: 0.8 + Math.random() * 1.6,
+      v: 12 + Math.random() * 22,
+      fase: Math.random() * Math.PI * 2,
+      a: 0.35 + Math.random() * 0.5,
+      cian: Math.random() < 0.3,
+    });
+
+    const medir = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ancho = canvas.clientWidth;
+      alto = canvas.clientHeight;
+      canvas.width = ancho * dpr;
+      canvas.height = alto * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cuantos = Math.min(140, Math.round((ancho * alto) / 9000));
+      copos = Array.from({ length: cuantos }, () => nuevo(false));
+    };
+
+    const dibujar = () => {
+      ctx.clearRect(0, 0, ancho, alto);
+      for (const c of copos) {
+        ctx.beginPath();
+        ctx.arc(c.x + Math.sin(c.fase) * 6, c.y, c.r, 0, Math.PI * 2);
+        ctx.fillStyle = c.cian ? `rgba(34, 211, 238, ${c.a})` : `rgba(244, 244, 245, ${c.a})`;
+        ctx.fill();
+      }
+    };
+
+    const paso = (t: number) => {
+      const dt = Math.min((t - anterior) / 1000, 0.1);
+      anterior = t;
+      for (let i = 0; i < copos.length; i++) {
+        const c = copos[i];
+        c.y += c.v * dt;
+        c.fase += dt * 0.8;
+        if (c.y > alto + 4) copos[i] = nuevo(true);
+      }
+      dibujar();
+      pedido = requestAnimationFrame(paso);
+    };
+
+    const arrancar = () => {
+      if (quieta || pedido || !visible || document.hidden) return;
+      anterior = performance.now();
+      pedido = requestAnimationFrame(paso);
+    };
+    const parar = () => {
+      cancelAnimationFrame(pedido);
+      pedido = 0;
+    };
+
+    medir();
+    dibujar();
+    let tras: number | undefined;
+    window.addEventListener('resize', () => {
+      clearTimeout(tras);
+      tras = window.setTimeout(() => {
+        if (canvas.clientWidth !== ancho || canvas.clientHeight !== alto) {
+          medir();
+          dibujar();
+        }
+      }, 150);
+    });
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      visible ? arrancar() : parar();
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? parar() : arrancar()));
+    arrancar();
+  }
+</script>

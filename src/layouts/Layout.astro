@@ -29,6 +29,23 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      // Decoración de Navidad del 13 de diciembre al 6 de enero (hora de Madrid). Se decide
+      // en el navegador para que se quite sola sin volver a desplegar. Todo lo navideño
+      // depende de la clase "navidad" en <html>. Para probar otra fecha: ?fecha=AAAA-MM-DD
+      (function () {
+        var prueba = new URLSearchParams(location.search).get('fecha');
+        var hoy = /^\d{4}-\d{2}-\d{2}$/.test(prueba || '')
+          ? prueba
+          : new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+        var md = hoy.slice(5);
+        if (md >= '12-13' || md <= '01-06') {
+          document.documentElement.classList.add('navidad');
+          var icono = document.querySelector('link[rel="icon"]');
+          if (icono) icono.href = '/favicon-navidad.svg';
+        }
+      })();
+    </script>
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
