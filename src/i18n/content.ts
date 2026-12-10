@@ -31,7 +31,7 @@ export const content = {
     },
     hero: {
       prompt: '$ whoami',
-      promptNavidad: '$ git commit -m "felices fiestas 🎄"',
+      promptNavidad: '$ git commit -m "feliz navidad 🎄"',
       subtitle: 'Técnico en Ciberseguridad & Desarrollador de Software',
       location: 'Barcelona, España',
       openToWork: 'Open to work',
