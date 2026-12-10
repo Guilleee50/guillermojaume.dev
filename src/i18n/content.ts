@@ -234,7 +234,7 @@ export const content = {
     },
     hero: {
       prompt: '$ whoami',
-      promptNavidad: '$ git commit -m "happy holidays 🎄"',
+      promptNavidad: '$ git commit -m "merry christmas 🎄"',
       subtitle: 'Cybersecurity Technician & Software Developer',
       location: 'Barcelona, Spain',
       openToWork: 'Open to work',
