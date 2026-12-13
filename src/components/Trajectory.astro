@@ -1,0 +1,25 @@
+---
+import type { Lang } from '../i18n/content';
+import { content } from '../i18n/content';
+import Experience from './Experience.astro';
+import Education from './Education.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = content[lang].trajectory;
+---
+
+<section id="trajectory" class="py-16 border-t border-zinc-800/50 scroll-mt-14">
+  <div class="mx-auto max-w-5xl px-6">
+    <p class="font-mono text-cyan-400 text-sm mb-2">{t.tag}</p>
+    <h2 class="text-3xl font-bold text-zinc-100 mb-8">{t.title}</h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      <div id="experience" class="scroll-mt-20"><Experience lang={lang} /></div>
+      <div id="education" class="scroll-mt-20"><Education lang={lang} /></div>
+    </div>
+  </div>
+</section>

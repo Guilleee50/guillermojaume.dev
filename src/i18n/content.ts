@@ -5,11 +5,10 @@ export const content = {
     nav: {
       links: [
         { href: '/#about', label: 'Sobre mí' },
-        { href: '/#experience', label: 'Experiencia' },
         { href: '/#projects', label: 'Proyectos' },
-        { href: '/#skills', label: 'Habilidades' },
-        { href: '/#education', label: 'Formación' },
         { href: '/blog', label: 'Blog' },
+        { href: '/#trajectory', label: 'Trayectoria' },
+        { href: '/#skills', label: 'Habilidades' },
         { href: '/#contact', label: 'Contacto' },
       ],
       switcherLabel: 'EN',
@@ -33,11 +32,20 @@ export const content = {
       prompt: '$ whoami',
       promptNavidad: '$ git commit -m "feliz navidad 🎄"',
       subtitle: 'Técnico en Ciberseguridad & Desarrollador de Software',
-      location: 'Barcelona, España',
-      openToWork: 'Open to work',
       downloadCV: 'Descargar CV',
       cvHref: '/cv.pdf',
+      blog: 'Leer el blog',
+      blogHref: '/blog',
       contact: 'Contacto',
+    },
+    latest: {
+      title: 'Últimos posts',
+      all: 'Ver los {n} posts',
+      allHref: '/blog',
+    },
+    trajectory: {
+      tag: '// trayectoria',
+      title: 'Trayectoria',
     },
     about: {
       tag: '// sobre mí',
@@ -208,11 +216,10 @@ export const content = {
     nav: {
       links: [
         { href: '/en/#about', label: 'About' },
-        { href: '/en/#experience', label: 'Experience' },
         { href: '/en/#projects', label: 'Projects' },
-        { href: '/en/#skills', label: 'Skills' },
-        { href: '/en/#education', label: 'Education' },
         { href: '/en/blog', label: 'Blog' },
+        { href: '/en/#trajectory', label: 'Background' },
+        { href: '/en/#skills', label: 'Skills' },
         { href: '/en/#contact', label: 'Contact' },
       ],
       switcherLabel: 'ES',
@@ -236,11 +243,20 @@ export const content = {
       prompt: '$ whoami',
       promptNavidad: '$ git commit -m "merry christmas 🎄"',
       subtitle: 'Cybersecurity Technician & Software Developer',
-      location: 'Barcelona, Spain',
-      openToWork: 'Open to work',
       downloadCV: 'Download CV',
       cvHref: '/cv-en.pdf',
+      blog: 'Read the blog',
+      blogHref: '/en/blog',
       contact: 'Contact',
+    },
+    latest: {
+      title: 'Latest posts',
+      all: 'See all {n} posts',
+      allHref: '/en/blog',
+    },
+    trajectory: {
+      tag: '// background',
+      title: 'Background',
     },
     about: {
       tag: '// about',

@@ -8,67 +8,83 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = content[lang].hero;
+const about = content[lang].about;
 ---
 
-<section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+<section id="hero" class="relative overflow-hidden">
   <div class="dot-grid absolute inset-0 opacity-60"></div>
   <canvas id="nieve" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
-  <div class="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-zinc-950 to-transparent"></div>
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-zinc-950 to-transparent"></div>
 
-  <div class="relative z-10 mx-auto max-w-5xl px-6 pt-14 pb-24 w-full">
-    <p class="font-mono text-cyan-400 text-sm mb-5 tracking-wide">
+  <div class="relative z-10 mx-auto max-w-5xl px-6 pt-24 sm:pt-28 pb-14 w-full">
+    <p class="font-mono text-cyan-400 text-sm mb-4 tracking-wide">
       <span class="prompt-normal">{t.prompt}</span><span class="prompt-navidad">{t.promptNavidad}</span>
     </p>
 
-    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-zinc-100 leading-none mb-5">
-      Guillermo<br />Jaume Murciano
+    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-100 leading-[1.05] mb-4">
+      Guillermo Jaume Murciano
     </h1>
 
-    <p class="text-xl sm:text-2xl text-zinc-400 font-light mb-8 max-w-xl">
+    <p class="text-lg sm:text-xl text-zinc-400 font-light mb-8">
       {t.subtitle}
     </p>
 
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-10">
-      <span class="inline-flex items-center gap-1.5 text-sm text-zinc-400">
-        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
-        </svg>
-        {t.location}
-      </span>
-      <span class="text-zinc-700 text-xs">·</span>
-      <span class="inline-flex items-center gap-1.5 text-sm text-cyan-400">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
-        </span>
-        {t.openToWork}
-      </span>
-    </div>
+    <div id="about" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10">
+      <div class="lg:col-span-2">
+        <div class="space-y-3 text-[15px] text-zinc-400 leading-relaxed">
+          {about.paragraphs.map((para) => (
+            <p set:html={para} />
+          ))}
+        </div>
 
-    <div class="flex flex-wrap gap-3">
-      <a
-        href={t.cvHref}
-        download
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-cyan-400 text-zinc-950 font-semibold text-sm hover:bg-cyan-300 transition-colors duration-150"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-        </svg>
-        {t.downloadCV}
-      </a>
-      <a
-        href="#contact"
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-zinc-700 text-zinc-300 font-medium text-sm hover:border-zinc-500 hover:text-zinc-100 transition-colors duration-150"
-      >
-        {t.contact}
-      </a>
-    </div>
-  </div>
+        <div class="flex flex-wrap gap-3 mt-7">
+          <a
+            href={t.cvHref}
+            download
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-cyan-400 text-zinc-950 font-semibold text-sm hover:bg-cyan-300 transition-colors duration-150"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            {t.downloadCV}
+          </a>
+          <a
+            href={t.blogHref}
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-zinc-700 text-zinc-300 font-medium text-sm hover:border-zinc-500 hover:text-zinc-100 transition-colors duration-150"
+          >
+            {t.blog}
+          </a>
+          <a
+            href="#contact"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-zinc-700 text-zinc-300 font-medium text-sm hover:border-zinc-500 hover:text-zinc-100 transition-colors duration-150"
+          >
+            {t.contact}
+          </a>
+        </div>
+      </div>
 
-  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-    <svg class="w-5 h-5 text-zinc-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-    </svg>
+      <div class="p-5 rounded-xl bg-zinc-900/90 border border-zinc-800 font-mono text-sm self-start">
+        <p class="text-zinc-600 text-xs mb-4">~/info.json</p>
+        <ul class="space-y-3">
+          {about.info.map((item) => (
+            <li class="flex gap-3">
+              <span class="text-cyan-400 shrink-0 w-12">{item.key}</span>
+              {item.accent ? (
+                <span class="inline-flex items-center gap-2 text-cyan-400">
+                  <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+                  </span>
+                  {item.value}
+                </span>
+              ) : (
+                <span class="text-zinc-400">{item.value}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
