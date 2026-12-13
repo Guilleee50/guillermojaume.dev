@@ -2,11 +2,17 @@
 // (también tocando una casilla en línea recta, o con las flechas del teclado).
 //   peque   3×4, con el camino marcado con estrellitas
 //   mediano 6×8
-//   mayor   10×14 y 3 estrellas escondidas que hay que recoger antes de llegar; cronómetro
+//   mayor   10×14 y 3 estrellas escondidas que hay que recoger antes de llegar; cronómetro.
+//           Se generan laberintos hasta que el recorrido mínimo (salida → 3 estrellas → casa) mide
+//           de RECORRIDO_MIN a RECORRIDO_MAX casillas: al azar iba de 120 a 180 y el tiempo
+//           dependía del laberinto que tocara (mediana de 4 intentos, menos de 1 ms cada uno)
 import { barajar, campana, sonidos, formatoTiempo, type Partida } from '../motor';
 
 const TAMANO = { peque: [3, 4], mediano: [6, 8], mayor: [10, 14] } as const;
 const ESTRELLAS = 3;
+const RECORRIDO_MIN = 145;
+const RECORRIDO_MAX = 155;
+const INTENTOS = 500;
 
 // Paredes de cada casilla
 const N = 1, E = 2, S = 4, O = 8;
@@ -67,29 +73,58 @@ function recorrer(paredes: number[], columnas: number, desde: number) {
   return { dist, previa };
 }
 
+/** Estrellas de los mayores: en callejones sin salida lejos de la salida y de la casa */
+function ponerEstrellas(paredes: number[], dist: number[], columnas: number): Set<number> {
+  const total = paredes.length;
+  const meta = total - 1;
+  const estrellas = new Set<number>();
+  const callejones = [...Array(total).keys()]
+    .filter((c) => c !== 0 && c !== meta && [N, E, S, O].filter((w) => !(paredes[c] & w)).length === 1)
+    .sort((a, b) => dist[b] - dist[a]);
+  // Repartidas: de los más lejanos, saltando los que están cerca de una ya elegida
+  for (const c of callejones) {
+    if (estrellas.size === ESTRELLAS) break;
+    const lejos = [...estrellas].every((e) => {
+      const ex = e % columnas, ey = Math.floor(e / columnas);
+      return Math.abs(ex - (c % columnas)) + Math.abs(ey - Math.floor(c / columnas)) > 4;
+    });
+    if (lejos) estrellas.add(c);
+  }
+  return estrellas;
+}
+
+/** Casillas del camino más corto que sale de 0, pasa por todas las estrellas y acaba en la casa
+ *  (en un laberinto perfecto: dos veces las ramas que hay que recorrer, menos el camino a la casa) */
+function recorridoMinimo(estrellas: Set<number>, dist: number[], previa: number[]): number {
+  const meta = dist.length - 1;
+  const ramas = new Set<number>();
+  for (const c of [...estrellas, meta]) for (let x = c; x > 0; x = previa[x]) ramas.add(x);
+  return 2 * ramas.size - dist[meta];
+}
+
+function crear(nivel: Partida['nivel']) {
+  const [columnas, filas] = TAMANO[nivel];
+  let mejor: { paredes: number[]; dist: number[]; previa: number[]; estrellas: Set<number>; recorrido: number } | null = null;
+  for (let i = 0; i < INTENTOS; i++) {
+    const paredes = generar(columnas, filas);
+    const { dist, previa } = recorrer(paredes, columnas, 0);
+    if (nivel !== 'mayor') return { paredes, dist, previa, estrellas: new Set<number>() };
+    const estrellas = ponerEstrellas(paredes, dist, columnas);
+    if (estrellas.size < ESTRELLAS) continue;
+    const recorrido = recorridoMinimo(estrellas, dist, previa);
+    if (recorrido >= RECORRIDO_MIN && recorrido <= RECORRIDO_MAX) return { paredes, dist, previa, estrellas };
+    // Por si acaso no saliera ninguno (no pasa): el más cercano
+    const lejos = (r: number) => Math.abs(r - (RECORRIDO_MIN + RECORRIDO_MAX) / 2);
+    if (!mejor || lejos(recorrido) < lejos(mejor.recorrido)) mejor = { paredes, dist, previa, estrellas, recorrido };
+  }
+  return mejor!;
+}
+
 export function iniciar(cont: HTMLElement, p: Partida) {
   const [columnas, filas] = TAMANO[p.nivel];
   const total = columnas * filas;
   const meta = total - 1;
-  const paredes = generar(columnas, filas);
-  const { dist, previa } = recorrer(paredes, columnas, 0);
-
-  // Estrellas de los mayores: en callejones sin salida lejos de la salida y de la casa
-  const estrellas = new Set<number>();
-  if (p.nivel === 'mayor') {
-    const callejones = [...Array(total).keys()]
-      .filter((c) => c !== 0 && c !== meta && [N, E, S, O].filter((w) => !(paredes[c] & w)).length === 1)
-      .sort((a, b) => dist[b] - dist[a]);
-    // Repartidas: de los más lejanos, saltando los que están cerca de una ya elegida
-    for (const c of callejones) {
-      if (estrellas.size === ESTRELLAS) break;
-      const lejos = [...estrellas].every((e) => {
-        const ex = e % columnas, ey = Math.floor(e / columnas);
-        return Math.abs(ex - (c % columnas)) + Math.abs(ey - Math.floor(c / columnas)) > 4;
-      });
-      if (lejos) estrellas.add(c);
-    }
-  }
+  const { paredes, previa, estrellas } = crear(p.nivel);
 
   cont.innerHTML = '';
   const marcador = document.createElement('div');
@@ -179,7 +214,8 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     clearInterval(reloj);
     sonidos.acierto();
     tablero.classList.add('laberinto--hecho');
-    setTimeout(() => p.alGanar(p.nivel === 'mayor' ? Date.now() - inicio : undefined), 700);
+    const ms = Date.now() - inicio; // al llegar, sin la animación
+    setTimeout(() => p.alGanar(p.nivel === 'mayor' ? ms : undefined), 700);
   }
 
   /** Va hacia una casilla: vecina, o en línea recta sin paredes por medio */
