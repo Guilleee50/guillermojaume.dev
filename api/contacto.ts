@@ -48,9 +48,13 @@ const largo = (s: string) => [...s].length;
 
 export type Guardado =
   | { ok: true; guardado: boolean } // guardado false: trampa o demasiado rápido (no se dice al bot)
-  | { ok: false; error: 'nombre' | 'email' | 'texto' | 'datos' | 'lleno' };
+  | { ok: false; error: 'nombre' | 'email' | 'texto' | 'datos' | 'lleno' | 'reto' };
 
-export function guardar(db: DatabaseSync, d: Record<string, unknown>, ahora = new Date()): Guardado {
+/**
+ * `prueba`: comprueba la prueba de trabajo (reto.ts). Va después de validar los campos, para que
+ * corregir un email mal escrito no obligue a resolver otro reto.
+ */
+export function guardar(db: DatabaseSync, d: Record<string, unknown>, ahora = new Date(), prueba?: () => boolean): Guardado {
   if (typeof d.nombre !== 'string' || typeof d.texto !== 'string') return { ok: false, error: 'datos' };
   if (d.email !== undefined && d.email !== null && typeof d.email !== 'string') return { ok: false, error: 'datos' };
   // Campo trampa (invisible para las personas) o enviado al instante: un bot
@@ -67,6 +71,7 @@ export function guardar(db: DatabaseSync, d: Record<string, unknown>, ahora = ne
   const haceUnaHora = new Date(ahora.getTime() - 3600_000).toISOString();
   const { n } = db.prepare('SELECT count(*) AS n FROM mensajes WHERE creado > ?').get(haceUnaHora) as { n: number };
   if (n >= MAX_POR_HORA) return { ok: false, error: 'lleno' };
+  if (prueba && !prueba()) return { ok: false, error: 'reto' };
 
   db.prepare('INSERT INTO mensajes (nombre, email, texto, creado) VALUES (?, ?, ?, ?)').run(
     nombre,

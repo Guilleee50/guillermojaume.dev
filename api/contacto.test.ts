@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { abrir } from './db.ts';
 import { manejador } from './server.ts';
 import { abrirMensajes, enviarPendientes, guardar, inerte, MAX_POR_HORA, paraDiscord, ultimos, ENVIOS_POR_HORA } from './contacto.ts';
+import { resolverNode } from './ayuda-pruebas.ts';
 
 const WEBHOOK = 'https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz_ABC-123';
 const valido = { nombre: 'Ana', email: 'ana@example.com', texto: 'Hola, me interesa tu perfil.', ms: 8000, web: '' };
@@ -142,10 +143,20 @@ test('HTTP: /api/contacto', async () => {
   const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/contacto`;
   const post = (body: unknown, h: Record<string, string> = {}) =>
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(body) });
+  /** Pide un reto y lo resuelve, como hace la web */
+  const conReto = async (body: Record<string, unknown>) => {
+    const r = await (await fetch(url + '/reto')).json();
+    return { ...body, reto: r.reto, firma: r.firma, nonce: resolverNode(r.reto, r.bits) };
+  };
   try {
-    assert.equal((await post(valido)).status, 201);
+    // Sin prueba de trabajo, o con una ya usada, no se guarda
+    assert.deepEqual(await (await post(valido)).json(), { error: 'reto' });
+    const bueno = await conReto(valido);
+    assert.equal((await post({ ...bueno, email: 'mal' })).status, 400); // un campo mal no gasta el reto
+    assert.equal((await post(bueno)).status, 201);
+    assert.deepEqual(await (await post(bueno)).json(), { error: 'reto' });
     assert.equal((await post({ ...valido, web: 'x' })).status, 201); // el bot cree que ha ido bien
-    assert.deepEqual(await (await post({ ...valido, email: 'mal' })).json(), { error: 'email' });
+    assert.deepEqual(await (await post(await conReto({ ...valido, email: 'mal' }))).json(), { error: 'email' });
     assert.equal((await post(valido, { 'Sec-Fetch-Site': 'cross-site' })).status, 400);
     assert.equal((await fetch(url, { method: 'POST', body: JSON.stringify(valido) })).status, 400); // sin JSON
     assert.equal((await post({ ...valido, texto: 'x'.repeat(11_000) })).status, 400); // cuerpo demasiado grande

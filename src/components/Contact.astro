@@ -44,7 +44,7 @@ const links = [
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-12">
       <form id="contacto-form" class="lg:col-span-3 p-5 rounded-xl bg-zinc-900 border border-zinc-800" novalidate
         data-errores={JSON.stringify(f.errors)} data-enviado={f.sent} data-enviado-sin-email={f.sentNoEmail}
-        data-enviando={f.sending} data-enviar={f.send}>
+        data-enviando={f.sending} data-enviar={f.send} data-comprobando={f.checking}>
         <h3 class="text-base font-semibold text-zinc-100 mb-4">{f.title}</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <div>
@@ -130,6 +130,31 @@ const links = [
 <script>
   // Caja de contacto: envía el mensaje a /api/contacto (portfolio-api lo guarda y
   // portfolio-mensajes lo lleva a Discord). Sin JavaScript queda el email de al lado.
+  // Antes, una prueba de trabajo (src/lib/pow.ts): empieza a calcularse en cuanto se toca el
+  // formulario, así que normalmente está lista antes de terminar de escribir.
+  import { resolver } from '../lib/pow';
+
+  interface Prueba {
+    reto: string;
+    firma: string;
+    nonce: number;
+  }
+  /** Reto resuelto (o resolviéndose). Caduca a los 10 min: se pide otro con margen */
+  let prueba: { promesa: Promise<Prueba>; pedido: number } | null = null;
+  const nuevaPrueba = () => {
+    const promesa = (async () => {
+      const r = await fetch('/api/contacto/reto', { cache: 'no-store' });
+      if (!r.ok) throw new Error('reto ' + r.status);
+      const { reto, firma, bits } = (await r.json()) as { reto: string; firma: string; bits: number };
+      const nonce = await resolver(reto, bits);
+      return { reto, firma, nonce: nonce as number };
+    })();
+    promesa.catch(() => (prueba = null)); // si falla, se reintenta al enviar
+    prueba = { promesa, pedido: Date.now() };
+    return promesa;
+  };
+  const obtenerPrueba = () => (prueba && Date.now() - prueba.pedido < 8 * 60_000 ? prueba.promesa : nuevaPrueba());
+
   const form = document.getElementById('contacto-form') as HTMLFormElement | null;
   if (form) {
     const estado = document.getElementById('contacto-estado')!;
@@ -148,6 +173,7 @@ const links = [
         o.disconnect();
       }
     }).observe(form);
+    form.addEventListener('focusin', () => void obtenerPrueba().catch(() => {}), { once: true });
 
     const mostrar = (texto: string, ok: boolean, campo?: string) => {
       estado.textContent = texto;
@@ -171,19 +197,35 @@ const links = [
       const fallo = comprobar();
       if (fallo) return mostrar(errores[fallo], false, fallo);
       boton.disabled = true;
-      boton.textContent = form.dataset.enviando ?? '';
       try {
-        const r = await fetch('/api/contacto', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            nombre: campos.nombre.value,
-            email: campos.email.value,
-            texto: campos.texto.value,
-            web: (form.elements.namedItem('web') as HTMLInputElement).value,
-            ms: visto ? Date.now() - visto : 0,
-          }),
-        });
+        const enviarCon = async (p: Prueba) =>
+          fetch('/api/contacto', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              nombre: campos.nombre.value,
+              email: campos.email.value,
+              texto: campos.texto.value,
+              web: (form.elements.namedItem('web') as HTMLInputElement).value,
+              ms: visto ? Date.now() - visto : 0,
+              ...p,
+            }),
+          });
+        // Si la prueba aún se está calculando, se dice (casi nunca: se empezó al tocar el formulario)
+        let listo = false;
+        const promesa = obtenerPrueba().finally(() => (listo = true));
+        await Promise.resolve();
+        boton.textContent = (listo ? form.dataset.enviando : form.dataset.comprobando) ?? '';
+        let r = await enviarCon(await promesa);
+        boton.textContent = form.dataset.enviando ?? '';
+        // Un reto vale para un mensaje: se gasta al guardarlo. Si falla un campo, sigue valiendo
+        if (r.ok) prueba = null;
+        if (r.status === 400 && (await r.clone().json().catch(() => ({}))).error === 'reto') {
+          // Reto caducado o la API se reinició: otro, una sola vez
+          boton.textContent = form.dataset.comprobando ?? '';
+          r = await enviarCon(await nuevaPrueba());
+          if (r.ok) prueba = null;
+        }
         if (r.ok) {
           const conEmail = campos.email.value.trim() !== '';
           form.reset();
