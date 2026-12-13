@@ -9,7 +9,7 @@
  *   GET  /navidad/api/estrellas?jugador=N  {estrellas: {dia: [niveles]}, records: {dia: ms}}; 404 jugador
  *   GET  /navidad/api/regalo      {total, lado, destapados: [días], foto: {version, ancho, alto, orden} | null}
  *   GET  /navidad/api/regalo/pieza/N  JPEG de la pieza del día N si está destapado; 403 si no, 404 sin foto
- *   GET  /navidad/api/ranking     {hoy, jugadores: [... estrellas], records: [{dia, ms, jugador}]}
+ *   GET  /navidad/api/ranking     {hoy, plazo, clasificacion, dias: [{dia, provisional, top}], records, estrellas}
  *   GET  /api/contacto/reto       {reto, firma, bits}: prueba de trabajo para enviar (reto.ts)
  *   POST /api/contacto            {nombre, email?, texto, ms, web, reto, firma, nonce} -> 201;
  *                                 400 {error} (error 'reto': pedir otro y resolverlo); 429 lleno
