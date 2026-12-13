@@ -115,13 +115,14 @@ export const content = {
           links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
         },
         {
-          name: 'Motobrief',
+          name: 'diademoto',
           description:
-            '¿Llueve para ir en moto? Previsión hora a hora en Barcelona con datos de Open-Meteo, cacheada en nginx. Alojada en mi homelab.',
-          tech: ['Astro', 'TypeScript', 'nginx', 'Docker'],
-          tags: ['Web'],
+            'Herramientas para decidir si sales hoy en moto por Barcelona: lluvia por zonas, avisos en el móvil y acierto medido frente a Meteocat.',
+          tech: ['Astro', 'TypeScript', 'Node', 'SQLite', 'nginx', 'Docker'],
+          tags: ['Web', 'Full Stack'],
           links: [
-            { kind: 'site', href: 'https://motobrief.es' },
+            { kind: 'post', href: '/blog/motobrief-llueve-para-ir-en-moto' },
+            { kind: 'site', href: 'https://diademoto.com' },
             { kind: 'github', href: 'https://github.com/Guilleee50/motobrief.es' },
           ],
         },
@@ -338,13 +339,14 @@ export const content = {
           links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
         },
         {
-          name: 'Motobrief',
+          name: 'diademoto',
           description:
-            'Will it rain on my ride? Hour-by-hour forecast for Barcelona with Open-Meteo data, cached in nginx. Hosted on my homelab.',
-          tech: ['Astro', 'TypeScript', 'nginx', 'Docker'],
-          tags: ['Web'],
+            'Tools to decide whether to ride your motorbike in Barcelona today: rain by area, phone alerts and accuracy measured against Meteocat.',
+          tech: ['Astro', 'TypeScript', 'Node', 'SQLite', 'nginx', 'Docker'],
+          tags: ['Web', 'Full Stack'],
           links: [
-            { kind: 'site', href: 'https://motobrief.es' },
+            { kind: 'post', href: '/blog/motobrief-llueve-para-ir-en-moto' },
+            { kind: 'site', href: 'https://diademoto.com' },
             { kind: 'github', href: 'https://github.com/Guilleee50/motobrief.es' },
           ],
         },
