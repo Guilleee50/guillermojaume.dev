@@ -34,13 +34,13 @@ const links = [
 ];
 ---
 
-<section id="contact" class="py-24 border-t border-zinc-800/50">
+<section id="contact" class="pt-16 pb-10 border-t border-zinc-800/50 scroll-mt-14">
   <div class="mx-auto max-w-5xl px-6">
     <p class="font-mono text-cyan-400 text-sm mb-2">{t.tag}</p>
-    <h2 class="text-3xl font-bold text-zinc-100 mb-4">{t.title}</h2>
-    <p class="text-zinc-400 mb-12 max-w-xl leading-relaxed">{t.description}</p>
+    <h2 class="text-3xl font-bold text-zinc-100 mb-3">{t.title}</h2>
+    <p class="text-zinc-400 mb-8 max-w-xl leading-relaxed">{t.description}</p>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-20">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-12">
       {links.map((link) => (
         <a
           href={link.href}

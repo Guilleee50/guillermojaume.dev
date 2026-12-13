@@ -5,11 +5,10 @@ export const content = {
     nav: {
       links: [
         { href: '/#about', label: 'Sobre mí' },
-        { href: '/#experience', label: 'Experiencia' },
         { href: '/#projects', label: 'Proyectos' },
-        { href: '/#skills', label: 'Habilidades' },
-        { href: '/#education', label: 'Formación' },
         { href: '/blog', label: 'Blog' },
+        { href: '/#trajectory', label: 'Trayectoria' },
+        { href: '/#skills', label: 'Habilidades' },
         { href: '/#contact', label: 'Contacto' },
       ],
       switcherLabel: 'EN',
@@ -33,25 +32,36 @@ export const content = {
       prompt: '$ whoami',
       promptNavidad: '$ git commit -m "feliz navidad 🎄"',
       subtitle: 'Técnico en Ciberseguridad & Desarrollador de Software',
-      location: 'Barcelona, España',
-      openToWork: 'Open to work',
       downloadCV: 'Descargar CV',
       cvHref: '/cv.pdf',
+      blog: 'Leer el blog',
+      blogHref: '/blog',
       contact: 'Contacto',
+    },
+    latest: {
+      title: 'Últimos posts',
+      all: 'Ver los {n} posts',
+      allHref: '/blog',
+    },
+    trajectory: {
+      tag: '// trayectoria',
+      title: 'Trayectoria',
     },
     about: {
       tag: '// sobre mí',
       title: 'Sobre mí',
-      paragraphs: [
-        'Soy un <span class="text-zinc-100 font-medium">Técnico Superior en DAM</span> con experiencia real en desarrollo de software corporativo y especializado en <span class="text-zinc-100 font-medium">Ciberseguridad</span>. He participado en proyectos de alta visibilidad como el <span class="text-zinc-100 font-medium">Mobile World Congress</span> y en sistemas críticos del sector sanitario.',
-        'Mi enfoque es diferenciador: traigo la perspectiva de desarrollador al mundo de la seguridad, lo que me permite entender y proteger infraestructuras, aplicaciones y entornos cloud de forma integral. Lo pongo en práctica en mi propio <span class="text-zinc-100 font-medium">homelab</span>, donde alojo mis webs y documento en el blog cómo lo aseguro y lo vigilo. Actualmente curso el <span class="text-zinc-100 font-medium">Grado en Ingeniería Informática</span> en la UOC.',
-        'Busco mi primera oportunidad en el sector de la ciberseguridad, especialmente en roles donde pueda combinar mi base técnica en desarrollo con las capacidades ofensivas y defensivas que estoy adquiriendo.',
+      intro: 'Desarrollador que se pasó a la <span class="text-zinc-100 font-medium">ciberseguridad</span>: sé cómo se construye el software, y eso me ayuda a protegerlo.',
+      highlights: [
+        '<span class="text-zinc-100 font-medium">Software en producción</span> en Inetum: Mobile World Congress y recetas electrónicas.',
+        '<span class="text-zinc-100 font-medium">Homelab propio</span>: publico mis webs sin abrir puertos y vigilo cada acceso.',
+        '<span class="text-zinc-100 font-medium">IA en el día a día</span>: desarrollo y opero todo con Claude Code, con permisos mínimos.',
       ],
       info: [
         { key: 'loc', value: 'Barcelona, España' },
         { key: 'lang', value: 'ES · CA · EN (B1)' },
         { key: 'edu', value: 'DAM · Ciberseg · Ing. Inf.' },
         { key: 'focus', value: 'Blue Team · DevSecOps' },
+        { key: 'ai', value: 'Claude Code · LLMs' },
         { key: 'status', value: 'open to work', accent: true },
       ],
     },
@@ -68,11 +78,11 @@ export const content = {
           location: 'Barcelona',
           bullets: [
             {
-              text: 'Desarrollo fullstack de aplicación web corporativa para gestión de salas de reuniones, presentada y exhibida en el Mobile World Congress (MWC).',
+              text: 'Aplicación web fullstack para reservar salas de reuniones, exhibida en el Mobile World Congress (MWC).',
               tech: ['C#', 'Angular', 'MySQL'],
             },
             {
-              text: 'Desarrollo evolutivo y mantenimiento del Sistema Informático de Recetas Electrónicas (SIRE), proyecto de alta criticidad y gran volumen de datos en el sector sanitario.',
+              text: 'Evolución y mantenimiento del SIRE, el sistema de recetas electrónicas: alta criticidad y gran volumen de datos.',
               tech: ['Java'],
             },
           ],
@@ -91,7 +101,7 @@ export const content = {
         {
           name: 'Homelab',
           description:
-            'Servidor casero con Debian que aloja mis webs sin abrir puertos en el router. SSH solo con clave, firewall y fail2ban, contenedores sin privilegios, acceso remoto por VPN y monitorización con alertas de seguridad (logins SSH, sudo fallido, baneos) a Discord. Documentado paso a paso en el blog.',
+            'Servidor Debian que aloja mis webs sin abrir puertos. Contenedores sin privilegios, VPN y alertas de seguridad a Discord. Contado paso a paso en el blog.',
           tech: ['Debian', 'Docker', 'Cloudflare Tunnel', 'Tailscale', 'Prometheus', 'Loki', 'Grafana'],
           tags: ['Ciberseguridad', 'Infraestructura'],
           links: [{ kind: 'post', href: '/blog/asegurando-mi-homelab' }],
@@ -99,7 +109,7 @@ export const content = {
         {
           name: 'Secure the Box',
           description:
-            'Plataforma interactiva de entrenamiento SOC con mecánicas CTF. Autenticación de dos factores con TOTP y CAPTCHA, defensa anti-fuerza bruta, flags firmados con HMAC-SHA256, puntuación en tiempo real y leaderboard global.',
+            'Entrenamiento SOC con mecánicas CTF: 2FA con TOTP, defensa anti-fuerza bruta, flags firmados con HMAC y ranking en tiempo real.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Ciberseguridad', 'Full Stack'],
           links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
@@ -107,7 +117,7 @@ export const content = {
         {
           name: 'Motobrief',
           description:
-            '¿Llueve para ir en moto? Previsión de lluvia hora a hora en Barcelona con datos de Open-Meteo. Sin backend propio: nginx reenvía una consulta fija y la guarda en caché. Alojada en mi homelab.',
+            '¿Llueve para ir en moto? Previsión hora a hora en Barcelona con datos de Open-Meteo, cacheada en nginx. Alojada en mi homelab.',
           tech: ['Astro', 'TypeScript', 'nginx', 'Docker'],
           tags: ['Web'],
           links: [
@@ -121,6 +131,16 @@ export const content = {
       tag: '// habilidades',
       title: 'Habilidades Técnicas',
       items: [
+        {
+          title: 'IA aplicada',
+          featured: true,
+          items: [
+            'Claude Code a diario: desarrollo, tests, revisiones de código y despliegues',
+            'Agentes con mínimo privilegio: sin acceso a secretos, sudo limitado, cambios por PR',
+            'Instrucciones y contexto para agentes (CLAUDE.md, memoria entre sesiones)',
+            'Modelos locales: voz sintética con Piper',
+          ],
+        },
         {
           title: 'Seguridad de Sistemas',
           items: [
@@ -208,11 +228,10 @@ export const content = {
     nav: {
       links: [
         { href: '/en/#about', label: 'About' },
-        { href: '/en/#experience', label: 'Experience' },
         { href: '/en/#projects', label: 'Projects' },
-        { href: '/en/#skills', label: 'Skills' },
-        { href: '/en/#education', label: 'Education' },
         { href: '/en/blog', label: 'Blog' },
+        { href: '/en/#trajectory', label: 'Background' },
+        { href: '/en/#skills', label: 'Skills' },
         { href: '/en/#contact', label: 'Contact' },
       ],
       switcherLabel: 'ES',
@@ -236,25 +255,36 @@ export const content = {
       prompt: '$ whoami',
       promptNavidad: '$ git commit -m "merry christmas 🎄"',
       subtitle: 'Cybersecurity Technician & Software Developer',
-      location: 'Barcelona, Spain',
-      openToWork: 'Open to work',
       downloadCV: 'Download CV',
       cvHref: '/cv-en.pdf',
+      blog: 'Read the blog',
+      blogHref: '/en/blog',
       contact: 'Contact',
+    },
+    latest: {
+      title: 'Latest posts',
+      all: 'See all {n} posts',
+      allHref: '/en/blog',
+    },
+    trajectory: {
+      tag: '// background',
+      title: 'Background',
     },
     about: {
       tag: '// about',
       title: 'About me',
-      paragraphs: [
-        'I\'m a <span class="text-zinc-100 font-medium">Higher Technician in Multiplatform Application Development (DAM)</span> with proven experience in corporate software development and specialized in <span class="text-zinc-100 font-medium">Cybersecurity</span>. I\'ve participated in high-visibility projects such as the <span class="text-zinc-100 font-medium">Mobile World Congress</span> and in critical healthcare systems.',
-        'My approach is distinctive: I bring a developer\'s perspective to the security world, allowing me to understand and protect infrastructure, applications, and cloud environments comprehensively. I put it into practice in my own <span class="text-zinc-100 font-medium">homelab</span>, where I host my websites and document on the blog how I secure and monitor it. I\'m currently studying a <span class="text-zinc-100 font-medium">Computer Engineering degree</span> at UOC.',
-        "I'm looking for my first opportunity in cybersecurity, particularly in roles where I can combine my technical development background with the offensive and defensive skills I'm building.",
+      intro: 'Developer turned <span class="text-zinc-100 font-medium">cybersecurity</span> specialist: I know how software is built, and that helps me protect it.',
+      highlights: [
+        '<span class="text-zinc-100 font-medium">Production software</span> at Inetum: Mobile World Congress and e-prescriptions.',
+        '<span class="text-zinc-100 font-medium">My own homelab</span>: I host my websites without open ports and monitor every login.',
+        '<span class="text-zinc-100 font-medium">AI every day</span>: I build and run everything with Claude Code, with least privilege.',
       ],
       info: [
         { key: 'loc', value: 'Barcelona, Spain' },
         { key: 'lang', value: 'ES · CA · EN (B1)' },
         { key: 'edu', value: 'DAM · Cybersec · Comp. Eng.' },
         { key: 'focus', value: 'Blue Team · DevSecOps' },
+        { key: 'ai', value: 'Claude Code · LLMs' },
         { key: 'status', value: 'open to work', accent: true },
       ],
     },
@@ -271,11 +301,11 @@ export const content = {
           location: 'Barcelona',
           bullets: [
             {
-              text: 'Full-stack development of a corporate web application for meeting room management, presented and showcased at the Mobile World Congress (MWC).',
+              text: 'Full-stack web app for booking meeting rooms, showcased at the Mobile World Congress (MWC).',
               tech: ['C#', 'Angular', 'MySQL'],
             },
             {
-              text: 'Evolutionary development and maintenance of the Electronic Prescription Information System (SIRE), a high-criticality project handling large volumes of healthcare data.',
+              text: 'Development and maintenance of SIRE, the e-prescription system: high criticality and large data volumes.',
               tech: ['Java'],
             },
           ],
@@ -294,7 +324,7 @@ export const content = {
         {
           name: 'Homelab',
           description:
-            'Home server running Debian that hosts my websites without opening any ports on the router. Key-only SSH, firewall and fail2ban, unprivileged containers, remote access over VPN, and monitoring with security alerts (SSH logins, failed sudo, bans) sent to Discord. Documented step by step on the blog.',
+            'Debian server hosting my websites with no open ports. Unprivileged containers, VPN and security alerts to Discord. Documented step by step on the blog.',
           tech: ['Debian', 'Docker', 'Cloudflare Tunnel', 'Tailscale', 'Prometheus', 'Loki', 'Grafana'],
           tags: ['Cybersecurity', 'Infrastructure'],
           links: [{ kind: 'post', href: '/blog/asegurando-mi-homelab' }],
@@ -302,7 +332,7 @@ export const content = {
         {
           name: 'Secure the Box',
           description:
-            'Interactive SOC training platform with CTF mechanics. Two-factor authentication with TOTP and CAPTCHA, brute-force defense, HMAC-SHA256 signed flags, real-time scoring, and a global leaderboard.',
+            'SOC training with CTF mechanics: TOTP 2FA, brute-force defense, HMAC-signed flags and a real-time leaderboard.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Cybersecurity', 'Full Stack'],
           links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
@@ -310,7 +340,7 @@ export const content = {
         {
           name: 'Motobrief',
           description:
-            'Is it going to rain on my ride? Hour-by-hour rain forecast for Barcelona using Open-Meteo data. No backend of its own: nginx forwards a fixed query and caches it. Hosted on my homelab.',
+            'Will it rain on my ride? Hour-by-hour forecast for Barcelona with Open-Meteo data, cached in nginx. Hosted on my homelab.',
           tech: ['Astro', 'TypeScript', 'nginx', 'Docker'],
           tags: ['Web'],
           links: [
@@ -324,6 +354,16 @@ export const content = {
       tag: '// skills',
       title: 'Technical Skills',
       items: [
+        {
+          title: 'Applied AI',
+          featured: true,
+          items: [
+            'Claude Code every day: development, tests, code reviews and deployments',
+            'Least-privilege agents: no access to secrets, limited sudo, changes through PRs',
+            'Instructions and context for agents (CLAUDE.md, memory across sessions)',
+            'Local models: speech synthesis with Piper',
+          ],
+        },
         {
           title: 'Systems Security',
           items: [
