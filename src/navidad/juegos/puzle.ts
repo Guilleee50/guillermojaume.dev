@@ -1,11 +1,24 @@
 // Puzle: un dibujo del día cortado en piezas.
 //   peque   4 piezas (2×2): se toca una pieza y vuela sola a su sitio
 //   mediano 6 piezas (3×2): arrastrarlas a su sitio (o tocar pieza y luego hueco); con el dibujo de guía
-//   mayor   16 piezas (4×4) revueltas en el tablero: tocar dos para cambiarlas; cronómetro
+//   mayor   16 piezas (4×4) revueltas en el tablero: tocar dos para cambiarlas; cronómetro desde
+//           que se ve el tablero (antes, desde el primer toque: se podía estudiar sin que contara)
+//           y siempre 15 cambios como mínimo (antes de 12 a 15 según la partida)
 import { barajar, campana, sonidos, formatoTiempo, type Partida } from '../motor';
 
 const REJILLA = { peque: [2, 2], mediano: [3, 2], mayor: [4, 4] } as const;
 const LADO = 200; // px de cada pieza en el dibujo original
+
+/** Orden al azar de un solo ciclo (algoritmo de Sattolo): ninguna pieza en su sitio y, como
+ *  cada cambio coloca como mucho una pieza (dos el último), siempre hacen falta n - 1 cambios */
+function unCiclo(n: number): number[] {
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 const FUENTE_EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
 
@@ -121,7 +134,8 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     terminado = true;
     clearInterval(reloj);
     tablero.classList.add('puzle--hecho');
-    setTimeout(() => p.alGanar(p.nivel === 'mayor' ? Date.now() - inicio : undefined), 900);
+    const ms = Date.now() - inicio; // al terminar, sin la animación
+    setTimeout(() => p.alGanar(p.nivel === 'mayor' ? ms : undefined), 900);
   }
 
   /** Mueve la pieza a su hueco con una animación desde donde estaba */
@@ -152,8 +166,7 @@ export function iniciar(cont: HTMLElement, p: Partida) {
 
   if (p.nivel === 'mayor') {
     // ---------- Intercambiar piezas dentro del tablero ----------
-    let orden = barajar([...Array(total).keys()]);
-    while (orden.some((n, i) => n === i)) orden = barajar(orden); // ninguna empieza en su sitio
+    const orden = unCiclo(total);
     const huecos = orden.map((n) => {
       const h = document.createElement('div');
       h.className = 'hueco';
@@ -177,10 +190,6 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     tablero.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.pieza');
       if (!b || terminado) return;
-      if (!inicio) {
-        inicio = Date.now();
-        reloj = window.setInterval(pintar, 500);
-      }
       if (!elegida) {
         elegida = b;
         b.classList.add('pieza--elegida');
@@ -207,6 +216,9 @@ export function iniciar(cont: HTMLElement, p: Partida) {
       if (colocadas === total) terminar();
     });
     comprobar();
+    // El tablero se ve desde ya: el tiempo cuenta desde ya
+    inicio = Date.now();
+    reloj = window.setInterval(pintar, 500);
   } else {
     // ---------- Piezas en una bandeja y huecos con el dibujo de guía ----------
     const huecos = [...Array(total).keys()].map((n) => {
