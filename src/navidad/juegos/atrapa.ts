@@ -1,7 +1,10 @@
 // Atrapa: cosas que caen del cielo y hay que tocar antes de que lleguen al suelo.
 //   peque   solo cae el dibujo del día, grande y despacio; atrapar 8 (los que se escapan no cuentan)
 //   mediano caen también otros dibujos: atrapar 12 del día (tocar otro no resta)
-//   mayor   atrapar 30 lo más rápido posible; tocar carbón suma 3 segundos
+//   mayor   atrapar 30 lo más rápido posible; tocar carbón suma 3 segundos. Caen por tandas de 7
+//           (5 del día, 1 carbón, 1 de otros, en orden al azar) a un ritmo casi fijo: así todas
+//           las partidas traen los mismos buenos y el tiempo depende de quien juega, no de la suerte
+//           (con el azar de antes, un jugador perfecto tardaba de 17 a 22 s; ahora de 19 a 20 s)
 import { barajar, campana, sonidos, formatoTiempo, type Partida } from '../motor';
 
 interface Ajustes {
@@ -18,10 +21,12 @@ interface Ajustes {
 const AJUSTES: Record<Partida['nivel'], Ajustes> = {
   peque: { meta: 8, velocidad: [55, 75], cada: 1400, objetivo: 1, tamano: 'clamp(4rem, 22vw, 6rem)' },
   mediano: { meta: 12, velocidad: [90, 130], cada: 950, objetivo: 0.6, tamano: 'clamp(3rem, 16vw, 4.2rem)' },
-  mayor: { meta: 30, velocidad: [170, 270], cada: 480, objetivo: 0.72, tamano: 'clamp(2.4rem, 13vw, 3.4rem)' },
+  mayor: { meta: 30, velocidad: [170, 270], cada: 480, objetivo: 5 / 7, tamano: 'clamp(2.4rem, 13vw, 3.4rem)' },
 };
 
 const CARBON = '🪨';
+/** Tanda del nivel mayor: qué cae, en orden al azar (5 de 7 ≈ el 72 % de antes) */
+const TANDA_MAYOR = ['bueno', 'bueno', 'bueno', 'bueno', 'bueno', 'carbon', 'otro'] as const;
 const PENALIZACION = 3000;
 
 interface Cosa {
@@ -51,6 +56,7 @@ export function iniciar(cont: HTMLElement, p: Partida) {
   let fin = false;
   let raf = 0;
   const cosas = new Set<Cosa>();
+  let tanda: Array<(typeof TANDA_MAYOR)[number]> = [];
 
   const pintar = () => {
     const cuenta = `${p.objetivo} ${atrapados} de ${a.meta}`;
@@ -60,8 +66,11 @@ export function iniciar(cont: HTMLElement, p: Partida) {
 
   function soltar() {
     let dibujo: string;
-    if (Math.random() < a.objetivo) dibujo = p.objetivo;
-    else if (p.nivel === 'mayor') dibujo = Math.random() < 0.6 ? CARBON : otros[Math.floor(Math.random() * otros.length)];
+    if (p.nivel === 'mayor') {
+      if (!tanda.length) tanda = barajar(TANDA_MAYOR);
+      const toca = tanda.pop();
+      dibujo = toca === 'bueno' ? p.objetivo : toca === 'carbon' ? CARBON : otros[Math.floor(Math.random() * otros.length)];
+    } else if (Math.random() < a.objetivo) dibujo = p.objetivo;
     else dibujo = otros[Math.floor(Math.random() * otros.length)];
 
     const el = document.createElement('button');
@@ -143,7 +152,9 @@ export function iniciar(cont: HTMLElement, p: Partida) {
     siguiente -= dt;
     if (siguiente <= 0) {
       soltar();
-      siguiente = a.cada * (0.7 + Math.random() * 0.6);
+      // Con cronómetro, ritmo casi fijo (±15 %); sin él, más variado (±30 %)
+      const variacion = p.nivel === 'mayor' ? 0.15 : 0.3;
+      siguiente = a.cada * (1 - variacion + Math.random() * 2 * variacion);
     }
     const alto = cielo.clientHeight;
     for (const c of cosas) {
