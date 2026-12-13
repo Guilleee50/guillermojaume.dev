@@ -10,7 +10,9 @@
  *   GET  /navidad/api/regalo      {total, lado, destapados: [días], foto: {version, ancho, alto, orden} | null}
  *   GET  /navidad/api/regalo/pieza/N  JPEG de la pieza del día N si está destapado; 403 si no, 404 sin foto
  *   GET  /navidad/api/ranking     {hoy, jugadores: [... estrellas], records: [{dia, ms, jugador}]}
- *   POST /api/contacto            {nombre, email?, texto, ms, web} -> 201; 400 {error}; 429 lleno
+ *   GET  /api/contacto/reto       {reto, firma, bits}: prueba de trabajo para enviar (reto.ts)
+ *   POST /api/contacto            {nombre, email?, texto, ms, web, reto, firma, nonce} -> 201;
+ *                                 400 {error} (error 'reto': pedir otro y resolverlo); 429 lleno
  *                                 (caja de contacto, pública: nginx la limita por IP; contacto.ts)
  *   GET  /salud                   healthcheck del contenedor
  *
@@ -22,6 +24,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { abrir, apuntar, crearJugador, diaHoy, EMOJIS, jugadores, NombreRepetido, progreso, ranking } from './db.ts';
 import { estadoRegalo, pieza } from './regalo.ts';
 import { abrirMensajes, guardar } from './contacto.ts';
+import { comprobarReto, crearReto } from './reto.ts';
 
 const MAX_BODY = 1024;
 /** La caja de contacto admite 2000 caracteres (hasta 4 bytes cada uno, más el JSON) */
@@ -58,11 +61,13 @@ export function manejador(db: DatabaseSync, dirRegalo = process.env.REGALO_DIR ?
     try {
       if (ruta === '/salud') return enviar(res, 200, { ok: true });
 
+      if (ruta === '/api/contacto/reto' && metodo === 'GET') return enviar(res, 200, crearReto());
+
       if (ruta === '/api/contacto' && metodo === 'POST') {
         if (!mensajes) return enviar(res, 503, { error: 'sin-base' });
         const d = await leerJson(req, MAX_BODY_CONTACTO);
         if (!d) return enviar(res, 400, { error: 'datos' });
-        const r = guardar(mensajes, d);
+        const r = guardar(mensajes, d, new Date(), () => comprobarReto(d) === 'ok');
         if (r.ok) return enviar(res, 201, { ok: true });
         return enviar(res, r.error === 'lleno' ? 429 : 400, { error: r.error });
       }
