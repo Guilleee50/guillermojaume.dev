@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { abrir, apuntar, crearJugador, diaHoy, NombreRepetido, progreso, ranking, renombrar, borrarJugador } from './db.ts';
+import { DatabaseSync } from 'node:sqlite';
+import { abrir, apuntar, crearJugador, diaCalendario, diaHoy, enPlazo, NombreRepetido, progreso, puntosDelDia, ranking, renombrar, borrarJugador } from './db.ts';
 import { manejador } from './server.ts';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -61,7 +62,7 @@ test('estrellas: días cerrados, niveles, tiempos mínimos y récords', () => {
   apuntar(db, a, 1, 'mediano', undefined, 25);
 
   const r = ranking(db, 25);
-  assert.deepEqual(r.jugadores.map((j) => [j.nombre, j.estrellas, j.peque, j.mediano, j.mayor]), [
+  assert.deepEqual(r.estrellas.map((j) => [j.nombre, j.estrellas, j.peque, j.mediano, j.mayor]), [
     ['Ana', 3, 1, 1, 1],
     ['Bea', 1, 0, 0, 1],
   ]);
@@ -100,7 +101,10 @@ test('HTTP: rutas, JSON y origen', async () => {
     assert.equal((await post('/navidad/api/estrellas', { jugador: jugador.id, dia: 8, nivel: 'mayor', ms: 31_000 })).status, 200);
     const rk = await (await fetch(url + '/navidad/api/ranking')).json();
     assert.equal(rk.hoy, 8);
-    assert.equal(rk.jugadores[0].estrellas, 2);
+    assert.equal(rk.estrellas[0].estrellas, 2);
+    assert.equal(rk.plazo, 3);
+    assert.deepEqual(rk.clasificacion.map((j: { nombre: string; puntos: number; puesto: number }) => [j.nombre, j.puntos, j.puesto]), [['Ana', 100, 1]]);
+    assert.deepEqual(rk.dias.at(-1), { dia: 8, provisional: true, jugadores: 1, top: [{ jugador, ms: 31_000, puntos: 100 }] });
     assert.equal(rk.records[0].ms, 31_000);
     const pr = await fetch(`${url}/navidad/api/estrellas?jugador=${jugador.id}`);
     assert.equal(pr.status, 200);
@@ -192,6 +196,190 @@ test('HTTP: regalo', async () => {
       assert.equal((await fetch(url + '/navidad/api/regalo/pieza/' + malo)).status, 404, malo);
   } finally {
     srv.close();
+    rmSync(dir, { recursive: true });
+  }
+});
+
+// ---------- Clasificación por tiempo (nivel mayor) ----------
+
+/** Base con jugadores A, B, C, D (días 1 y 9 son Memory: mínimo 8 s) */
+function conJugadores(n = 4) {
+  const db = abrir(':memory:');
+  const ids = ['Ana', 'Bea', 'Carlos', 'Dani'].slice(0, n).map((x, i) => crearJugador(db, x, ['🦊', '🐧', '🐻', '🐰'][i]).id);
+  return { db, ids };
+}
+const tabla = (db: DatabaseSync, hoy: number) =>
+  ranking(db, hoy).clasificacion.map((j) => [j.nombre, j.puesto, j.puntos, j.victorias, j.dias]);
+
+test('fechas: día del calendario sin tope y plazo de 3 días', () => {
+  assert.equal(diaCalendario('2026-12-12'), 0);
+  assert.equal(diaCalendario('2026-12-13'), 1);
+  assert.equal(diaCalendario('2027-01-06'), 25);
+  assert.equal(diaCalendario('2027-01-08'), 27);
+  // El día 1 da puntos el 13, 14 y 15 de diciembre
+  assert.deepEqual([0, 1, 2, 3, 4].map((h) => enPlazo(1, h)), [false, true, true, true, false]);
+  // El día 25 (Reyes) da puntos hasta el 8 de enero
+  assert.equal(enPlazo(25, 27), true);
+  assert.equal(enPlazo(25, 28), false);
+});
+
+test('puntos: 100 al mejor y 2 menos por cada 1 % más lento', () => {
+  assert.equal(puntosDelDia(50_000, 50_000), 100);
+  assert.equal(puntosDelDia(55_000, 50_000), 80); // +10 %
+  assert.equal(puntosDelDia(62_500, 50_000), 50); // +25 %
+  assert.equal(puntosDelDia(74_000, 50_000), 4); // +48 %
+  assert.equal(puntosDelDia(75_000, 50_000), 0); // +50 %
+  assert.equal(puntosDelDia(200_000, 50_000), 0); // nunca negativos
+  assert.equal(puntosDelDia(50_100, 50_000), 100); // +0,2 % = 99,6: se redondea
+  // Los tiempos reales del 13 dic
+  assert.deepEqual([46_831, 54_413, 58_375, 65_138, 82_718].map((ms) => puntosDelDia(ms, 46_831)), [100, 68, 51, 22, 0]);
+});
+
+test('clasificación: suma de puntos de varios días', () => {
+  const { db, ids: [a, b, c] } = conJugadores(3);
+  apuntar(db, a, 1, 'mayor', 50_000, 1);
+  apuntar(db, b, 1, 'mayor', 55_000, 1);
+  apuntar(db, c, 1, 'mayor', 60_000, 1);
+  apuntar(db, b, 2, 'mayor', 20_000, 2);
+  apuntar(db, a, 2, 'mayor', 22_000, 2);
+  // Las estrellas de otros niveles no dan puntos
+  apuntar(db, c, 2, 'peque', undefined, 2);
+  apuntar(db, c, 2, 'mediano', undefined, 2);
+  // Ana 100 + 80, Bea 80 + 100: mismos puntos y victorias, comparten puesto (por nombre)
+  assert.deepEqual(tabla(db, 2), [
+    ['Ana', 1, 180, 1, 2],
+    ['Bea', 1, 180, 1, 2],
+    ['Carlos', 3, 60, 0, 1],
+  ]);
+  // Top 3 de cada día con sus puntos
+  const d1 = ranking(db, 2).dias[0];
+  assert.deepEqual(d1.top.map((t) => [t.jugador.nombre, t.ms, t.puntos]), [['Ana', 50_000, 100], ['Bea', 55_000, 80], ['Carlos', 60_000, 60]]);
+});
+
+test('clasificación: desempate por días ganados', () => {
+  const { db, ids: [a, b, c] } = conJugadores(3);
+  // Ana: 100 + 50; Bea: 75 + 75, mismos puntos sin ganar ningún día
+  apuntar(db, a, 1, 'mayor', 40_000, 1);
+  apuntar(db, b, 1, 'mayor', 45_000, 1); // 75
+  apuntar(db, c, 2, 'mayor', 20_000, 2);
+  apuntar(db, a, 2, 'mayor', 25_000, 2); // 50
+  apuntar(db, b, 2, 'mayor', 22_500, 2); // 75
+  assert.deepEqual(tabla(db, 2), [
+    ['Ana', 1, 150, 1, 2],
+    ['Bea', 2, 150, 0, 2],
+    ['Carlos', 3, 100, 1, 1],
+  ]);
+});
+
+test('empate exacto en un día: los dos se llevan 100 y la victoria; en el top, primero quien lo hizo antes', () => {
+  const { db, ids: [a, b, c] } = conJugadores(3);
+  apuntar(db, b, 1, 'mayor', 30_000, 1);
+  apuntar(db, a, 1, 'mayor', 30_000, 1);
+  apuntar(db, c, 1, 'mayor', 33_000, 1);
+  const r = ranking(db, 1);
+  assert.deepEqual(r.dias[0].top.map((t) => [t.jugador.nombre, t.puntos]), [['Bea', 100], ['Ana', 100], ['Carlos', 80]]);
+  assert.deepEqual(r.clasificacion.map((j) => [j.nombre, j.puesto, j.victorias]), [['Ana', 1, 1], ['Bea', 1, 1], ['Carlos', 3, 0]]);
+});
+
+test('días sin jugadores y quien no juega un día', () => {
+  const { db, ids: [a, b] } = conJugadores(2);
+  // Nadie ha jugado aún: lista de días abiertos vacía de tiempos, sin clasificación
+  let r = ranking(db, 3);
+  assert.deepEqual(r.clasificacion, []);
+  assert.deepEqual(r.dias.map((d) => [d.dia, d.jugadores, d.top.length]), [[1, 0, 0], [2, 0, 0], [3, 0, 0]]);
+  // Solo estrellas de otros niveles: siguen sin clasificación, pero salen en estrellas
+  apuntar(db, b, 1, 'peque', undefined, 3);
+  r = ranking(db, 3);
+  assert.deepEqual(r.clasificacion, []);
+  assert.deepEqual(r.estrellas.map((j) => j.nombre), ['Bea']);
+  // Ana juega el día 2 sola: 100. El día 1 y el 3 siguen sin tiempos
+  apuntar(db, a, 2, 'mayor', 30_000, 3);
+  r = ranking(db, 3);
+  assert.deepEqual(r.dias.map((d) => d.jugadores), [0, 1, 0]);
+  assert.deepEqual(tabla(db, 3), [['Ana', 1, 100, 1, 1]]);
+  // Antes de empezar: ni días ni nada
+  assert.deepEqual(ranking(db, 0).dias, []);
+  assert.equal(ranking(db, 0).hoy, 0);
+});
+
+test('plazo: un día da puntos 3 días; después solo estrella y récord', () => {
+  const { db, ids: [a, b, c] } = conJugadores(3);
+  apuntar(db, a, 1, 'mayor', 40_000, 1);
+  apuntar(db, b, 1, 'mayor', 44_000, 3); // último día de plazo: cuenta
+  // Fuera de plazo (día 4 del calendario): estrella nueva sin puntos
+  assert.deepEqual(apuntar(db, c, 1, 'mayor', 30_000, 4), { ok: true, nueva: true, record: true, pieza: false });
+  // Ana mejora fuera de plazo: récord sí, puntos no
+  apuntar(db, a, 1, 'mayor', 35_000, 4);
+  const r = ranking(db, 4);
+  assert.deepEqual(r.dias[0], {
+    dia: 1,
+    provisional: false,
+    jugadores: 2,
+    top: [
+      { jugador: { id: a, nombre: 'Ana', emoji: '🦊' }, ms: 40_000, puntos: 100 },
+      { jugador: { id: b, nombre: 'Bea', emoji: '🐧' }, ms: 44_000, puntos: 80 },
+    ],
+  });
+  assert.deepEqual(tabla(db, 4), [['Ana', 1, 100, 1, 1], ['Bea', 2, 80, 0, 1]]);
+  // El récord del día y el progreso de cada uno cuentan todos los tiempos
+  assert.deepEqual(r.records, [{ dia: 1, ms: 30_000, jugador: { id: c, nombre: 'Carlos', emoji: '🐻' } }]);
+  assert.deepEqual(progreso(db, a)?.records, { 1: 35_000 });
+  assert.deepEqual(r.estrellas.map((j) => [j.nombre, j.mayor]), [['Ana', 1], ['Bea', 1], ['Carlos', 1]]);
+});
+
+test('día abierto: provisional mientras da puntos y los puntos cambian según juega la gente', () => {
+  const { db, ids: [a, b] } = conJugadores(2);
+  apuntar(db, a, 1, 'mayor', 50_000, 1);
+  let r = ranking(db, 1);
+  assert.deepEqual(r.dias.map((d) => [d.dia, d.provisional]), [[1, true]]);
+  assert.deepEqual(tabla(db, 1), [['Ana', 1, 100, 1, 1]]);
+  // Bea lo hace mejor al día siguiente: Ana baja de 100 a 80 (+10 %)
+  assert.equal((apuntar(db, b, 1, 'mayor', 45_455, 2) as { record: boolean }).record, true);
+  assert.deepEqual(tabla(db, 2), [['Bea', 1, 100, 1, 1], ['Ana', 2, 80, 0, 1]]);
+  // El 4.º día del calendario el día 1 ya no es provisional; el 2, 3 y 4 sí
+  r = ranking(db, 4);
+  assert.deepEqual(r.dias.map((d) => [d.dia, d.provisional]), [[1, false], [2, true], [3, true], [4, true]]);
+  // Tras Reyes: los días se quedan en 25 y el 25 da puntos hasta el 8 de enero
+  r = ranking(db, 27);
+  assert.equal(r.hoy, 25);
+  assert.equal(r.dias.length, 25);
+  assert.deepEqual(r.dias.filter((d) => d.provisional).map((d) => d.dia), [25]);
+  assert.deepEqual(ranking(db, 28).dias.filter((d) => d.provisional), []);
+});
+
+test('migración: añade ms_plazo sin tocar nada y la rellena con los tiempos dentro de plazo', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'navidad-'));
+  const ruta = join(dir, 'navidad.db');
+  try {
+    // Base como la de antes del cambio
+    const vieja = new DatabaseSync(ruta);
+    vieja.exec(`
+      CREATE TABLE jugadores (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, clave TEXT NOT NULL UNIQUE, emoji TEXT NOT NULL, creado TEXT NOT NULL);
+      CREATE TABLE estrellas (jugador INTEGER NOT NULL REFERENCES jugadores(id) ON DELETE CASCADE, dia INTEGER NOT NULL,
+        nivel TEXT NOT NULL, ms INTEGER, cuando TEXT NOT NULL, PRIMARY KEY (jugador, dia, nivel));
+      INSERT INTO jugadores VALUES (1, 'Ana', 'ana', '🦊', '2026-12-13T08:00:00Z'), (2, 'Bea', 'bea', '🐧', '2026-12-13T08:00:00Z');
+      -- 23:30 en Madrid del 15 dic (22:30 UTC): último día de plazo del día 1
+      INSERT INTO estrellas VALUES (1, 1, 'mayor', 46831, '2026-12-15T22:30:00.000Z');
+      -- 00:30 en Madrid del 16 dic: fuera de plazo
+      INSERT INTO estrellas VALUES (2, 1, 'mayor', 40000, '2026-12-15T23:30:00.000Z');
+      INSERT INTO estrellas VALUES (2, 1, 'peque', NULL, '2026-12-13T10:00:00.000Z');
+    `);
+    const antes = vieja.prepare('SELECT * FROM estrellas ORDER BY jugador, nivel').all();
+    vieja.close();
+
+    const db = abrir(ruta);
+    const despues = db.prepare('SELECT * FROM estrellas ORDER BY jugador, nivel').all() as Array<Record<string, unknown>>;
+    // Lo que había sigue igual
+    assert.deepEqual(despues.map(({ ms_plazo, ...resto }) => resto), antes.map((f) => ({ ...f })));
+    assert.deepEqual(despues.map((f) => f.ms_plazo), [46831, null, null]);
+    assert.deepEqual(tabla(db, 5), [['Ana', 1, 100, 1, 1]]);
+    assert.equal(ranking(db, 5).records[0].ms, 40_000);
+    db.close();
+    // Abrirla otra vez no cambia nada
+    const otra = abrir(ruta);
+    assert.deepEqual(otra.prepare('SELECT * FROM estrellas ORDER BY jugador, nivel').all(), despues);
+    otra.close();
+  } finally {
     rmSync(dir, { recursive: true });
   }
 });

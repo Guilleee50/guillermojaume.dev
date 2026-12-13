@@ -11,10 +11,19 @@ export interface Jugador {
   emoji: string;
 }
 
+/** Lo que da GET /navidad/api/ranking (ver api/db.ts) */
 export interface Ranking {
+  /** Último día abierto */
   hoy: number;
-  jugadores: Array<Jugador & { estrellas: number; peque: number; mediano: number; mayor: number }>;
+  /** Días que da puntos cada día (el suyo y los siguientes) */
+  plazo: number;
+  /** Solo nivel mayor: 100 puntos al mejor tiempo del día y 2 menos por cada 1 % más lento */
+  clasificacion: Array<Jugador & { puesto: number; puntos: number; victorias: number; dias: number }>;
+  dias: Array<{ dia: number; provisional: boolean; jugadores: number; top: Array<{ jugador: Jugador; ms: number; puntos: number }> }>;
+  /** El mejor tiempo de cada día, también fuera de plazo */
   records: Array<{ dia: number; ms: number; jugador: Jugador }>;
+  /** Progreso personal: no cuenta para la clasificación */
+  estrellas: Array<Jugador & { estrellas: number; peque: number; mediano: number; mayor: number }>;
 }
 
 interface Pendiente {

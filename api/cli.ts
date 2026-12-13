@@ -14,11 +14,16 @@ const id = Number(args[0]);
 try {
   if (orden === 'lista') {
     const r = ranking(db);
-    const estrellas = new Map(r.jugadores.map((j) => [j.id, j]));
+    const estrellas = new Map(r.estrellas.map((j) => [j.id, j]));
+    const puntos = new Map(r.clasificacion.map((j) => [j.id, j]));
     console.log(`Día abierto: ${r.hoy}`);
     for (const j of jugadores(db)) {
       const e = estrellas.get(j.id);
-      console.log(`${String(j.id).padStart(3)}  ${j.emoji} ${j.nombre.padEnd(20)} ${e ? `${e.estrellas} ⭐ (${e.peque}/${e.mediano}/${e.mayor})` : 'sin estrellas'}`);
+      const p = puntos.get(j.id);
+      console.log(
+        `${String(j.id).padStart(3)}  ${j.emoji} ${j.nombre.padEnd(20)} ${e ? `${e.estrellas} ⭐ (${e.peque}/${e.mediano}/${e.mayor})` : 'sin estrellas'}` +
+          (p ? `  ·  ${p.puesto}º con ${p.puntos} puntos` : ''),
+      );
     }
   } else if (orden === 'renombrar' && Number.isInteger(id) && args[1]) {
     console.log(renombrar(db, id, args[1], args[2]) ? 'Hecho.' : `No existe el jugador ${id}.`);
