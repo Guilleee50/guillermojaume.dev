@@ -17,9 +17,16 @@ const t = content[lang].skills;
 
     <div class="carril grid grid-flow-col auto-cols-[78%] sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-3 sm:auto-cols-auto gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-6 px-6 sm:mx-0 sm:px-0 pb-2 sm:pb-0">
       {t.items.map((skill) => (
-        <div class="snap-start p-4 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors duration-150">
+        <div
+          class:list={[
+            'snap-start p-4 rounded-xl bg-zinc-900 border transition-colors duration-150',
+            'featured' in skill && skill.featured
+              ? 'border-cyan-400/30 hover:border-cyan-400/50 sm:col-span-2 lg:col-span-3'
+              : 'border-zinc-800 hover:border-zinc-700',
+          ]}
+        >
           <h3 class="text-sm font-semibold text-zinc-100 mb-3">{skill.title}</h3>
-          <ul class="space-y-1.5">
+          <ul class:list={['space-y-1.5', 'featured' in skill && skill.featured && 'sm:grid sm:grid-cols-2 sm:gap-x-6 sm:space-y-0 sm:gap-y-1.5']}>
             {skill.items.map((item) => (
               <li class="flex items-start gap-2 text-xs text-zinc-400 leading-relaxed">
                 <span class="text-cyan-400 shrink-0 mt-0.5">▸</span>
