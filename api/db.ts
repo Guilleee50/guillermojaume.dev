@@ -14,7 +14,7 @@ import { dias, type Juego, type Nivel } from '../src/navidad/dias.ts';
 
 /** Nombre: letras (con tildes), espacios, guion y apóstrofo; de 1 a 20 */
 export const NOMBRE_RE = /^[\p{L}][\p{L} '’-]{0,19}$/u;
-export const EMOJIS = ['🦊', '🐧', '🐻', '🐰', '🦉', '🐱', '🐶', '🦄', '🐸', '🐼', '🦌', '🐯', '🎅', '🤶', '⛄', '🧝'];
+export const EMOJIS = ['🦊', '🐧', '🐻', '🐰', '🦉', '🐱', '🐶', '🐥', '🐸', '🐼', '🦌', '🐯', '🎅', '🤶', '⛄', '🧝'];
 export const NIVELES: readonly Nivel[] = ['peque', 'mediano', 'mayor'];
 
 /**

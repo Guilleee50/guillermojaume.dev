@@ -162,7 +162,7 @@ export async function sincronizar(): Promise<boolean> {
 
 // ---------- Ventana "¿Quién eres?" ----------
 
-const EMOJIS_POR_DEFECTO = ['🦊', '🐧', '🐻', '🐰', '🦉', '🐱', '🐶', '🦄', '🐸', '🐼', '🦌', '🐯', '🎅', '🤶', '⛄', '🧝'];
+const EMOJIS_POR_DEFECTO = ['🦊', '🐧', '🐻', '🐰', '🦉', '🐱', '🐶', '🐥', '🐸', '🐼', '🦌', '🐯', '🎅', '🤶', '⛄', '🧝'];
 
 const escapar = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
