@@ -10,6 +10,8 @@
  *   GET  /navidad/api/regalo      {total, lado, destapados: [días], foto: {version, ancho, alto, orden} | null}
  *   GET  /navidad/api/regalo/pieza/N  JPEG de la pieza del día N si está destapado; 403 si no, 404 sin foto
  *   GET  /navidad/api/ranking     {hoy, jugadores: [... estrellas], records: [{dia, ms, jugador}]}
+ *   POST /api/contacto            {nombre, email?, texto, ms, web} -> 201; 400 {error}; 429 lleno
+ *                                 (caja de contacto, pública: nginx la limita por IP; contacto.ts)
  *   GET  /salud                   healthcheck del contenedor
  *
  * Los POST solo se aceptan desde la propia web: JSON (otra web no puede mandarlo sin
@@ -19,8 +21,11 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { DatabaseSync } from 'node:sqlite';
 import { abrir, apuntar, crearJugador, diaHoy, EMOJIS, jugadores, NombreRepetido, progreso, ranking } from './db.ts';
 import { estadoRegalo, pieza } from './regalo.ts';
+import { abrirMensajes, guardar } from './contacto.ts';
 
 const MAX_BODY = 1024;
+/** La caja de contacto admite 2000 caracteres (hasta 4 bytes cada uno, más el JSON) */
+const MAX_BODY_CONTACTO = 10 * 1024;
 
 function enviar(res: ServerResponse, status: number, body?: unknown) {
   const json = body === undefined ? '' : JSON.stringify(body);
@@ -29,14 +34,14 @@ function enviar(res: ServerResponse, status: number, body?: unknown) {
 }
 
 /** POST de la propia web con JSON; si no, null */
-async function leerJson(req: IncomingMessage): Promise<Record<string, unknown> | null> {
+async function leerJson(req: IncomingMessage, max = MAX_BODY): Promise<Record<string, unknown> | null> {
   const site = req.headers['sec-fetch-site'];
   if (site !== undefined && site !== 'same-origin') return null;
   if (!(req.headers['content-type'] ?? '').startsWith('application/json')) return null;
   let body = '';
   for await (const chunk of req) {
     body += chunk;
-    if (body.length > MAX_BODY) return null;
+    if (body.length > max) return null;
   }
   try {
     const data = JSON.parse(body || '{}');
@@ -46,12 +51,21 @@ async function leerJson(req: IncomingMessage): Promise<Record<string, unknown> |
   }
 }
 
-export function manejador(db: DatabaseSync, dirRegalo = process.env.REGALO_DIR ?? '/regalo') {
+export function manejador(db: DatabaseSync, dirRegalo = process.env.REGALO_DIR ?? '/regalo', mensajes?: DatabaseSync) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     const [ruta, consulta = ''] = (req.url ?? '').split('?', 2);
     const metodo = req.method ?? '';
     try {
       if (ruta === '/salud') return enviar(res, 200, { ok: true });
+
+      if (ruta === '/api/contacto' && metodo === 'POST') {
+        if (!mensajes) return enviar(res, 503, { error: 'sin-base' });
+        const d = await leerJson(req, MAX_BODY_CONTACTO);
+        if (!d) return enviar(res, 400, { error: 'datos' });
+        const r = guardar(mensajes, d);
+        if (r.ok) return enviar(res, 201, { ok: true });
+        return enviar(res, r.error === 'lleno' ? 429 : 400, { error: r.error });
+      }
 
       if (ruta === '/navidad/api/jugadores' && metodo === 'GET') return enviar(res, 200, { jugadores: jugadores(db), emojis: EMOJIS });
 
@@ -108,9 +122,16 @@ export function manejador(db: DatabaseSync, dirRegalo = process.env.REGALO_DIR ?
 
 if (import.meta.main) {
   const db = abrir(process.env.NAVIDAD_DB ?? '/data/navidad.db');
-  const servidor = createServer(manejador(db));
+  // Sin base de mensajes (p. ej. disco de solo lectura), el ranking sigue y /api/contacto da 503
+  let mensajes: DatabaseSync | undefined;
+  try {
+    mensajes = abrirMensajes(process.env.MENSAJES_DB ?? '/data/mensajes.db');
+  } catch (e) {
+    console.error('Caja de contacto desactivada: no se puede abrir mensajes.db:', e instanceof Error ? e.message : e);
+  }
+  const servidor = createServer(manejador(db, undefined, mensajes));
   servidor.listen(8082, () => console.log('Ranking de navidad en :8082'));
-  const salir = () => servidor.close(() => (db.close(), process.exit(0)));
+  const salir = () => servidor.close(() => (db.close(), mensajes?.close(), process.exit(0)));
   process.on('SIGTERM', salir);
   process.on('SIGINT', salir);
 }
