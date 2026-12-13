@@ -66,6 +66,8 @@ const calendario = dias.map((d) => ({
   const escapar = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const quien = (j: { emoji: string; nombre: string }) => `<span aria-hidden="true">${escapar(j.emoji)}</span> ${escapar(j.nombre)}`;
   const veces = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
+  // Con décimas: aquí unas décimas cambian los puntos (2 por cada 1 %)
+  const tiempo = (ms: number) => `${formatoTiempo(ms)},${Math.floor((ms % 1000) / 100)}`;
   const lista = (ns: number[]) => (ns.length === 1 ? `${ns[0]}` : `${ns.slice(0, -1).join(', ')} y ${ns.at(-1)}`);
 
   const pintarJugador = () => {
@@ -119,7 +121,7 @@ const calendario = dias.map((d) => ({
                   (t, i) => `<li class="dia-ranking__fila${t.jugador.id === yo ? ' dia-ranking__fila--yo' : ''}">
                     <span class="dia-ranking__medalla">${t.ms === primero.ms ? '🥇' : MEDALLAS[i]}</span>
                     <span class="dia-ranking__quien">${quien(t.jugador)}</span>
-                    <b class="dia-ranking__tiempo">${formatoTiempo(t.ms)}</b>
+                    <b class="dia-ranking__tiempo">${tiempo(t.ms)}</b>
                     <span class="dia-ranking__puntos">${t.puntos} pts</span>
                   </li>`,
                 )
@@ -131,7 +133,7 @@ const calendario = dias.map((d) => ({
               <span class="dia-ranking__estado">${d.provisional ? `⏳ Provisional<br><small>hasta el ${c.hasta}</small>` : '✅ Cerrado'}</span>
             </div>
             ${top}
-            ${fuera ? `<p class="dia-ranking__fuera">⏱️ Récord fuera de plazo: ${quien(fuera.jugador)} <b>${formatoTiempo(fuera.ms)}</b></p>` : ''}
+            ${fuera ? `<p class="dia-ranking__fuera">⏱️ Récord fuera de plazo: ${quien(fuera.jugador)} <b>${tiempo(fuera.ms)}</b></p>` : ''}
           </li>`;
         })
         .join('');

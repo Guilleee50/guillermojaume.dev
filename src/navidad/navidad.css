@@ -1390,6 +1390,7 @@ body:has(.laberinto) .nieve {
 .dia-ranking__fila {
   display: grid;
   grid-template-columns: 1.8rem 1fr auto 3.6rem;
+  font-variant-numeric: tabular-nums;
   align-items: center;
   gap: 0.5rem;
   padding: 0.2rem 0.4rem;
