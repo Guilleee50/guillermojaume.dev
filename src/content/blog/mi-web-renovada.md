@@ -44,9 +44,9 @@ El «Sobre mí» eran tres párrafos: **129 palabras** que empezaban por «Mi en
 
 > Desarrollador que se pasó a la ciberseguridad: sé cómo se construye el software, y eso me ayuda a protegerlo.
 >
-> ▸ Software en producción en Inetum: Mobile World Congress y recetas electrónicas.
-> ▸ Homelab propio: publico mis webs sin abrir puertos y vigilo cada acceso.
-> ▸ IA en el día a día: desarrollo y opero todo con Claude Code, con permisos mínimos.
+> - **Software en producción** en Inetum: Mobile World Congress y recetas electrónicas.
+> - **Homelab propio**: publico mis webs sin abrir puertos y vigilo cada acceso.
+> - **IA en el día a día**: desarrollo y opero todo con Claude Code, con permisos mínimos.
 
 El tercer punto es nuevo. Uso Claude Code a diario para este servidor y sus webs, y la forma en que lo uso también dice algo de seguridad: no lee secretos, `sudo` solo para comandos de lectura (el resto lo ejecuto yo) y cada cambio pasa por una PR que reviso. Ahora tiene su tarjeta en Habilidades y su línea en `~/info.json`.
 
