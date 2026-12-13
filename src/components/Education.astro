@@ -18,9 +18,9 @@ const dotClass: Record<string, string> = {
 
 <div>
   <h3 class="font-mono text-sm text-zinc-500 mb-6">{t.title}</h3>
-  <div class="space-y-6">
+  <div class="space-y-6 border-l border-zinc-800">
     {t.items.map((edu) => (
-      <div class="relative pl-6 border-l border-zinc-800">
+      <div class="relative pl-6">
         <div class={`absolute -left-[6px] top-1.5 w-3 h-3 rounded-full border-2 ${dotClass[edu.status]}`}></div>
         <h4 class="text-base font-semibold text-zinc-100">{edu.degree}</h4>
         <p class="text-sm text-zinc-400 mt-0.5">{edu.institution}</p>
