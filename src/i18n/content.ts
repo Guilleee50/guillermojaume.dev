@@ -117,7 +117,7 @@ export const content = {
         {
           name: 'diademoto',
           description:
-            'Herramientas para motoristas de Barcelona: lluvia hora a hora en 17 zonas y avisos en el móvil. Modelo elegido midiendo un año contra Meteocat: detecta el 91 % de las horas de lluvia.',
+            'Herramientas para motoristas de Barcelona: lluvia hora a hora en 17 zonas y avisos en el móvil (en pruebas). Modelo elegido midiendo un año contra Meteocat: detecta el 91 % de las horas de lluvia.',
           tech: ['Astro', 'TypeScript', 'Node', 'SQLite', 'nginx', 'Docker'],
           tags: ['Web', 'Full Stack'],
           links: [
@@ -339,7 +339,7 @@ export const content = {
         {
           name: 'diademoto',
           description:
-            'Tools for motorbike riders in Barcelona: hourly rain forecast for 17 areas and phone alerts. Forecast model chosen by measuring a full year against Meteocat: it detects 91% of rainy hours.',
+            'Tools for motorbike riders in Barcelona: hourly rain forecast for 17 areas and phone alerts (in beta). Forecast model chosen by measuring a full year against Meteocat: it detects 91% of rainy hours.',
           tech: ['Astro', 'TypeScript', 'Node', 'SQLite', 'nginx', 'Docker'],
           tags: ['Web', 'Full Stack'],
           links: [
