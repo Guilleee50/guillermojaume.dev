@@ -52,9 +52,17 @@ test('guardar: tope de mensajes por hora entre todos', () => {
   assert.equal(guardar(db, valido, new Date('2026-12-13T11:00:01Z')).ok, true);
 });
 
+test('mensajes: índice para el tope por hora', () => {
+  const db = abrirMensajes(':memory:');
+  const plan = db.prepare("EXPLAIN QUERY PLAN SELECT count(*) AS n FROM mensajes WHERE creado > ?").all('x') as { detail: string }[];
+  assert.match(plan.map((p) => p.detail).join(' '), /mensajes_creado/);
+});
+
 test('Discord: sin formato, sin enlaces y sin menciones', () => {
   assert.equal(inerte('[gana](https://phish.example) **ya**'), '\\[gana\\]\\(hxxps://phish.example\\) \\*\\*ya\\*\\*');
   assert.equal(inerte('mira http://x.example'), 'mira hxxp://x.example');
+  assert.equal(inerte('_https://evil.example'), '\\_hxxps://evil.example');
+  assert.equal(inerte('xHTTP://a.example'), 'xhxxp://a.example');
   assert.equal(inerte('@everyone <@123>'), '\\@everyone \\<\\@123\\>');
   const cuerpo = paraDiscord({ id: 7, nombre: 'Ana_', email: null, texto: '# Hola', creado: '2026-12-13T10:00:00.000Z' });
   assert.deepEqual(cuerpo.allowed_mentions, { parse: [] });

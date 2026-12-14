@@ -81,7 +81,7 @@ export function manejador(db: DatabaseSync, dirRegalo = process.env.REGALO_DIR ?
           return enviar(res, 201, { jugador: crearJugador(db, d.nombre, d.emoji) });
         } catch (e) {
           if (e instanceof NombreRepetido) return enviar(res, 409, { error: 'repetido', jugador: e.jugador });
-          if (e instanceof RangeError) return enviar(res, 400, { error: e.message });
+          if (e instanceof RangeError) return enviar(res, e.message === 'lleno' ? 403 : 400, { error: e.message });
           throw e;
         }
       }

@@ -39,6 +39,7 @@ export function abrirMensajes(ruta: string): DatabaseSync {
       error    TEXT                -- último error al enviar
     );
     CREATE INDEX IF NOT EXISTS mensajes_cola ON mensajes (enviado, id);
+    CREATE INDEX IF NOT EXISTS mensajes_creado ON mensajes (creado);  -- tope por hora, antes del reto
   `);
   return db;
 }
@@ -88,7 +89,8 @@ export function guardar(db: DatabaseSync, d: Record<string, unknown>, ahora = ne
  * como se hace al compartir indicadores de compromiso. Las menciones las anula allowed_mentions.
  */
 export function inerte(s: string): string {
-  return s.replace(/\bhttp(s?):\/\//gi, 'hxxp$1://').replace(/[\\`*_~|>[\]()#<@-]/g, (c) => '\\' + c);
+  // Sin \b: con _https:// (el _ cuenta como letra) el enlace se quedaba vivo
+  return s.replace(/http(s?):\/\//gi, 'hxxp$1://').replace(/[\\`*_~|>[\]()#<@-]/g, (c) => '\\' + c);
 }
 
 export interface Mensaje {

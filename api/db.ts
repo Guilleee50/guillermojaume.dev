@@ -41,6 +41,13 @@ export const TIEMPO_MINIMO: Record<Juego, number> = {
 };
 const TIEMPO_MAXIMO = 2 * 3600_000;
 
+/**
+ * Jugadores como mucho: la familia es mucho menos. Con la clave filtrada, alguien podría crear
+ * miles y cada petición del ranking tardaría segundos en el único proceso de la API, que también
+ * atiende la caja de contacto. Pasado el tope, crearJugador lanza RangeError('lleno').
+ */
+export const MAX_JUGADORES = 50;
+
 /** Un día da puntos en su fecha y los DIAS_PLAZO - 1 siguientes (hora de Madrid) */
 export const DIAS_PLAZO = 3;
 /** Puntos que se pierden por cada 1 % más lento que el mejor tiempo del día */
@@ -159,6 +166,8 @@ export function crearJugador(db: DatabaseSync, nombre: string, emoji: string): J
   const clave = normalizar(nombre);
   const existe = db.prepare('SELECT id, nombre, emoji FROM jugadores WHERE clave = ?').get(clave) as Jugador | undefined;
   if (existe) throw new NombreRepetido(existe);
+  const { n } = db.prepare('SELECT count(*) AS n FROM jugadores').get() as { n: number };
+  if (n >= MAX_JUGADORES) throw new RangeError('lleno');
   const r = db
     .prepare('INSERT INTO jugadores (nombre, clave, emoji, creado) VALUES (?, ?, ?, ?)')
     .run(nombre, clave, emoji, new Date().toISOString());
@@ -294,7 +303,11 @@ export function ranking(db: DatabaseSync, hoy = diaCalendario()): Ranking {
 
   // Puntos de cada día con los tiempos dentro de plazo
   const porDia = new Map<number, FilaTiempo[]>();
-  for (const f of tiempos('ms_plazo')) porDia.set(f.dia, [...(porDia.get(f.dia) ?? []), f]);
+  for (const f of tiempos('ms_plazo')) {
+    const filas = porDia.get(f.dia);
+    if (filas) filas.push(f);
+    else porDia.set(f.dia, [f]);
+  }
   const total = new Map<number, Ranking['clasificacion'][number]>();
   const listaDias: Ranking['dias'] = [];
   for (let dia = 1; dia <= abierto; dia++) {
