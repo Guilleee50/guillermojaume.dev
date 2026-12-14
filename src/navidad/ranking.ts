@@ -99,7 +99,7 @@ export const urlPieza = (dia: number, version: string) => `${API}/regalo/pieza/$
 export async function crearJugador(nombre: string, emoji: string): Promise<Jugador> {
   const r = await post('/jugadores', { nombre, emoji });
   if (r.status === 201 || r.status === 409) return (await r.json()).jugador;
-  throw new Error(r.status === 400 ? 'nombre' : 'red');
+  throw new Error(r.status === 400 ? 'nombre' : r.status === 403 ? 'lleno' : 'red');
 }
 
 export type Envio = { estado: 'apuntada'; record: boolean; pieza: boolean } | { estado: 'pendiente' } | { estado: 'rechazada' };
@@ -261,7 +261,13 @@ export function preguntarJugador(): Promise<Jugador | null> {
       try {
         terminar(await crearJugador(nombre, emoji));
       } catch (err) {
-        error.textContent = (err as Error).message === 'nombre' ? 'Ese nombre no vale, prueba con otro.' : 'No hay conexión. Prueba otra vez en un momento.';
+        const motivo = (err as Error).message;
+        error.textContent =
+          motivo === 'nombre'
+            ? 'Ese nombre no vale, prueba con otro.'
+            : motivo === 'lleno'
+              ? 'Ya no caben más jugadores. Elige uno de la lista.'
+              : 'No hay conexión. Prueba otra vez en un momento.';
         error.hidden = false;
       }
     });

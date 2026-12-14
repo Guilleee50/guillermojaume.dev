@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { DatabaseSync } from 'node:sqlite';
-import { abrir, apuntar, crearJugador, diaCalendario, diaHoy, enPlazo, NombreRepetido, progreso, puntosDelDia, ranking, renombrar, borrarJugador } from './db.ts';
+import { abrir, apuntar, crearJugador, MAX_JUGADORES, diaCalendario, diaHoy, enPlazo, NombreRepetido, progreso, puntosDelDia, ranking, renombrar, borrarJugador } from './db.ts';
 import { manejador } from './server.ts';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -76,6 +76,25 @@ test('estrellas: días cerrados, niveles, tiempos mínimos y récords', () => {
   assert.ok(borrarJugador(db, b));
   assert.equal(progreso(db, b), undefined);
   assert.deepEqual(ranking(db, 25).records[0].jugador.nombre, 'Ana');
+});
+
+test('jugadores: tope de MAX_JUGADORES (403 por HTTP)', async () => {
+  const db = abrir(':memory:');
+  const letras = 'abcdefghijklmnopqrstuvwxyz';
+  for (let i = 1; i < MAX_JUGADORES; i++) crearJugador(db, 'Jugador ' + letras[Math.floor(i / 26)] + letras[i % 26], '🐧');
+  const srv = createServer(manejador(db)).listen(0);
+  const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/navidad/api/jugadores`;
+  const post = (nombre: string) =>
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, emoji: '🦊' }) });
+  try {
+    assert.equal((await post('Ultimo')).status, 201);
+    const r = await post('Otro');
+    assert.equal(r.status, 403);
+    assert.deepEqual(await r.json(), { error: 'lleno' });
+    assert.equal((await post('ULTIMO')).status, 409); // el que ya existe sigue valiendo en otro móvil
+  } finally {
+    srv.close();
+  }
 });
 
 test('HTTP: rutas, JSON y origen', async () => {
