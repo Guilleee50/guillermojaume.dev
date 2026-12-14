@@ -101,7 +101,7 @@ export const content = {
         {
           name: 'Homelab',
           description:
-            'Servidor Debian que aloja mis webs sin abrir puertos. Contenedores sin privilegios, VPN y alertas de seguridad a Discord. Contado paso a paso en el blog.',
+            'Servidor Debian con 15 contenedores Docker que publica mis webs sin abrir puertos. SSH solo con clave, ufw, fail2ban, 50 reglas de alerta con avisos a Discord y copias cifradas en dos destinos. Contado paso a paso en el blog.',
           tech: ['Debian', 'Docker', 'Cloudflare Tunnel', 'Tailscale', 'Prometheus', 'Loki', 'Grafana'],
           tags: ['Ciberseguridad', 'Infraestructura'],
           links: [{ kind: 'post', href: '/blog/asegurando-mi-homelab' }],
@@ -109,7 +109,7 @@ export const content = {
         {
           name: 'Secure the Box',
           description:
-            'Entrenamiento SOC con mecánicas CTF: 2FA con TOTP, defensa anti-fuerza bruta, flags firmados con HMAC y ranking en tiempo real.',
+            'Plataforma de entrenamiento SOC, proyecto final en equipo de 2: hice la web, la API y la base de datos. Flags firmadas con HMAC que caducan a los 30 minutos, 2FA con TOTP y bloqueo tras 5 intentos fallidos.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Ciberseguridad', 'Full Stack'],
           links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
@@ -117,7 +117,7 @@ export const content = {
         {
           name: 'diademoto',
           description:
-            'Herramientas para decidir si sales hoy en moto por Barcelona: lluvia por zonas, avisos en el móvil y acierto medido frente a Meteocat.',
+            'Herramientas para motoristas de Barcelona: lluvia hora a hora en 17 zonas y avisos en el móvil. Modelo elegido midiendo un año contra Meteocat: detecta el 91 % de las horas de lluvia.',
           tech: ['Astro', 'TypeScript', 'Node', 'SQLite', 'nginx', 'Docker'],
           tags: ['Web', 'Full Stack'],
           links: [
@@ -323,7 +323,7 @@ export const content = {
         {
           name: 'Homelab',
           description:
-            'Debian server hosting my websites with no open ports. Unprivileged containers, VPN and security alerts to Discord. Documented step by step on the blog.',
+            'Debian server running 15 Docker containers that serves my websites with no open ports. Key-only SSH, ufw, fail2ban, 50 alert rules with alerts to Discord and encrypted backups to two destinations. Documented step by step on the blog.',
           tech: ['Debian', 'Docker', 'Cloudflare Tunnel', 'Tailscale', 'Prometheus', 'Loki', 'Grafana'],
           tags: ['Cybersecurity', 'Infrastructure'],
           links: [{ kind: 'post', href: '/blog/asegurando-mi-homelab' }],
@@ -331,7 +331,7 @@ export const content = {
         {
           name: 'Secure the Box',
           description:
-            'SOC training with CTF mechanics: TOTP 2FA, brute-force defense, HMAC-signed flags and a real-time leaderboard.',
+            'SOC training platform, final project in a team of 2: I built the web app, API and database. HMAC-signed flags that expire after 30 minutes, TOTP 2FA and lockout after 5 failed attempts.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Cybersecurity', 'Full Stack'],
           links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
@@ -339,7 +339,7 @@ export const content = {
         {
           name: 'diademoto',
           description:
-            'Tools to decide whether to ride your motorbike in Barcelona today: rain by area, phone alerts and accuracy measured against Meteocat.',
+            'Tools for motorbike riders in Barcelona: hourly rain forecast for 17 areas and phone alerts. Forecast model chosen by measuring a full year against Meteocat: it detects 91% of rainy hours.',
           tech: ['Astro', 'TypeScript', 'Node', 'SQLite', 'nginx', 'Docker'],
           tags: ['Web', 'Full Stack'],
           links: [
