@@ -133,57 +133,33 @@ export const content = {
       title: 'Habilidades Técnicas',
       items: [
         {
-          title: 'IA aplicada',
-          featured: true,
+          title: 'Seguridad y sistemas',
           items: [
-            'Claude Code a diario: desarrollo, tests, revisiones de código y despliegues',
-            'Agentes con mínimo privilegio: sin acceso a secretos, sudo limitado, cambios por PR',
-            'Instrucciones y contexto para agentes (CLAUDE.md, memoria entre sesiones)',
-            'Modelos locales: voz sintética con Piper',
+            'Linux/Debian, hardening (SSH, ufw, fail2ban)',
+            'Docker, nginx, Cloudflare Tunnel, Tailscale',
+            'Hacking ético: OSINT y explotación de vulnerabilidades web',
           ],
         },
         {
-          title: 'Seguridad de Sistemas',
+          title: 'Monitorización y detección',
           items: [
-            'Hardening de Linux: SSH, ufw, fail2ban',
-            'Actualizaciones automáticas y reinicios controlados',
-            'Contenedores con mínimo privilegio',
-            'Acceso remoto sin abrir puertos (Tailscale, Cloudflare Tunnel)',
+            'Prometheus, Loki, Grafana',
+            'Reglas de alerta sobre métricas y logs',
           ],
         },
         {
-          title: 'Monitorización & Detección',
+          title: 'Desarrollo',
           items: [
-            'Métricas y logs con Prometheus, Loki y Grafana',
-            'Alertas de seguridad sobre logs (SSH, sudo, fail2ban)',
-            'Sondas externas y vigilancia del propio sistema de alertas',
+            'Python/Django, Java, C#/Angular, TypeScript/Astro',
+            'SQL, Git, CI/CD',
+            'IA aplicada con Claude Code',
           ],
         },
         {
-          title: 'Desarrollo Seguro & DevSecOps',
+          title: 'Normativa',
           items: [
-            'Estándares ASVS',
-            'Prevención de inyección y gestión de sesiones',
-            'CI/CD y automatización de despliegues',
-            'Sistemas de control de versiones',
-          ],
-        },
-        {
-          title: 'Hacking Ético & Seguridad Ofensiva',
-          items: [
-            'OSINT pasivo y activo',
-            'Análisis y explotación de vulnerabilidades web',
-          ],
-        },
-        {
-          title: 'Desarrollo & Cloud',
-          items: ['Java · C# · Angular · Python · TypeScript', 'MySQL · MariaDB', 'AWS · Docker · nginx'],
-        },
-        {
-          title: 'Normativa & Compliance',
-          items: [
-            'ISO 27001 (SGSI) · ENS · Directiva NIS',
-            'RGPD y Privacidad por Diseño',
+            'ISO 27001, ENS, NIS2',
+            'RGPD, OWASP ASVS',
           ],
         },
       ],
@@ -379,57 +355,33 @@ export const content = {
       title: 'Technical Skills',
       items: [
         {
-          title: 'Applied AI',
-          featured: true,
+          title: 'Security and systems',
           items: [
-            'Claude Code every day: development, tests, code reviews and deployments',
-            'Least-privilege agents: no access to secrets, limited sudo, changes through PRs',
-            'Instructions and context for agents (CLAUDE.md, memory across sessions)',
-            'Local models: speech synthesis with Piper',
+            'Linux/Debian, hardening (SSH, ufw, fail2ban)',
+            'Docker, nginx, Cloudflare Tunnel, Tailscale',
+            'Ethical hacking: OSINT and web vulnerability exploitation',
           ],
         },
         {
-          title: 'Systems Security',
+          title: 'Monitoring and detection',
           items: [
-            'Linux hardening: SSH, ufw, fail2ban',
-            'Automatic updates and controlled reboots',
-            'Least-privilege containers',
-            'Remote access without open ports (Tailscale, Cloudflare Tunnel)',
+            'Prometheus, Loki, Grafana',
+            'Alert rules on metrics and logs',
           ],
         },
         {
-          title: 'Monitoring & Detection',
+          title: 'Development',
           items: [
-            'Metrics and logs with Prometheus, Loki and Grafana',
-            'Security alerts on logs (SSH, sudo, fail2ban)',
-            'External probes and watching the alerting system itself',
+            'Python/Django, Java, C#/Angular, TypeScript/Astro',
+            'SQL, Git, CI/CD',
+            'Applied AI with Claude Code',
           ],
         },
         {
-          title: 'Secure Development & DevSecOps',
+          title: 'Compliance',
           items: [
-            'ASVS standards',
-            'Injection prevention & session management',
-            'CI/CD and deployment automation',
-            'Version control systems',
-          ],
-        },
-        {
-          title: 'Ethical Hacking & Offensive Security',
-          items: [
-            'Passive and active OSINT',
-            'Web vulnerability analysis & exploitation',
-          ],
-        },
-        {
-          title: 'Development & Cloud',
-          items: ['Java · C# · Angular · Python · TypeScript', 'MySQL · MariaDB', 'AWS · Docker · nginx'],
-        },
-        {
-          title: 'Regulatory & Compliance',
-          items: [
-            'ISO 27001 (ISMS) · ENS · NIS Directive',
-            'GDPR and Privacy by Design',
+            'ISO 27001, ENS (Spanish National Security Framework), NIS2',
+            'GDPR, OWASP ASVS',
           ],
         },
       ],
