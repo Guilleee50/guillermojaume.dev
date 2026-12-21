@@ -1,9 +1,12 @@
 @import "tailwindcss";
+/* Fuentes servidas desde la propia web (paquetes de Fontsource), sin pedir nada a Google */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 }
 
 html {

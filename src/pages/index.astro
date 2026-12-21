@@ -7,9 +7,10 @@ import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
 import Trajectory from '../components/Trajectory.astro';
 import Contact from '../components/Contact.astro';
+import { persona } from '../lib/datos';
 ---
 
-<Layout lang="es">
+<Layout lang="es" datos={persona('es')}>
   <Nav lang="es" />
   <main>
     <Hero lang="es" />
