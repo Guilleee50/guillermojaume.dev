@@ -45,7 +45,8 @@ Es Django con Django REST Framework, MariaDB, y nginx delante de Gunicorn. De la
 En muchas competiciones la bandera es un texto fijo. En cuanto alguien la publica, el reto se acaba. Las nuestras se generan en el momento y van firmadas:
 
 ```
-STB-<máquina>-<fecha>-<HMAC-SHA256 de «máquina-fecha»>
+FLAG  = STB-máquina-fecha-firma
+firma = HMAC-SHA256(clave, "máquina-fecha")
 ```
 
 La aplicación la genera y la registra en la API. El usuario la canjea desde su panel, con la sesión iniciada. El servidor recalcula la firma y la compara con `hmac.compare_digest`, que tarda lo mismo acierte o no y así no da pistas por el tiempo de respuesta. Además, caduca a los 30 minutos y vale una sola vez.
