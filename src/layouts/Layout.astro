@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import jetbrains from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import type { Lang } from '../i18n/content';
 
 interface Props {
@@ -11,15 +13,18 @@ interface Props {
   /** Texto alternativo de la imagen para compartir */
   imageAlt?: string;
   type?: 'website' | 'article';
+  /** Datos estructurados de schema.org para los buscadores (JSON-LD) */
+  datos?: Record<string, unknown>;
 }
 
 const {
   lang = 'es',
-  title = 'Guillermo Jaume Murciano',
+  title = 'Guillermo Jaume Murciano — Ciberseguridad y desarrollo en Barcelona',
   description = 'Portfolio de Guillermo Jaume Murciano — Técnico en Ciberseguridad y Desarrollador de Software en Barcelona.',
   image,
   imageAlt,
   type = 'website',
+  datos,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -72,12 +77,10 @@ const ogImageAlt =
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap.xml" />
     <title>{title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    {datos && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...datos }).replace(/</g, '\\u003c')} />}
+    <!-- Las dos fuentes que se ven al abrir (el resto de alfabetos solo se piden si hacen falta) -->
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jetbrains} as="font" type="font/woff2" crossorigin />
   </head>
   <body class="bg-zinc-950 text-zinc-100 font-sans antialiased">
     <slot />

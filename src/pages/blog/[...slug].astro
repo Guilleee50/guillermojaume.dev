@@ -6,6 +6,7 @@ import Nav from '../../components/Nav.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import { content } from '../../i18n/content';
 import { getPosts, formatDate } from '../../lib/blog';
+import { autor } from '../../lib/datos';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -26,6 +27,17 @@ const ogImage = await getImage({ src: post.data.image, width: 1200, height: 630,
   description={post.data.description}
   image={ogImage.src}
   type="article"
+  datos={{
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.date.toISOString(),
+    inLanguage: lang,
+    image: new URL(ogImage.src, Astro.site).href,
+    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+    keywords: post.data.tags.join(', '),
+    author: autor,
+  }}
 >
   <Nav lang={lang} esHref="/blog" enHref="/en/blog" />
   <main class="pt-32 pb-24">

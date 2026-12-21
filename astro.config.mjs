@@ -13,6 +13,10 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    build: {
+      // Las fuentes, siempre como archivo: incrustadas (data:) las bloquea la CSP de nginx
+      assetsInlineLimit: (archivo) => (archivo.endsWith('.woff2') ? false : undefined),
+    },
   }
 });
