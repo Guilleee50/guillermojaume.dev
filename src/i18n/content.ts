@@ -112,7 +112,10 @@ export const content = {
             'Plataforma de entrenamiento SOC, proyecto final en equipo de 2: hice la web, la API y la base de datos. Flags firmadas con HMAC que caducan a los 30 minutos, 2FA con TOTP y bloqueo tras 5 intentos fallidos.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Ciberseguridad', 'Full Stack'],
-          links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
+          links: [
+            { kind: 'post', href: '/blog/secure-the-box' },
+            { kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' },
+          ],
         },
         {
           name: 'diademoto',
@@ -334,7 +337,10 @@ export const content = {
             'SOC training platform, final project in a team of 2: I built the web app, API and database. HMAC-signed flags that expire after 30 minutes, TOTP 2FA and lockout after 5 failed attempts.',
           tech: ['Python', 'Django', 'DRF', 'TailwindCSS', 'MariaDB', 'Nginx', 'Gunicorn'],
           tags: ['Cybersecurity', 'Full Stack'],
-          links: [{ kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' }],
+          links: [
+            { kind: 'post', href: '/blog/secure-the-box' },
+            { kind: 'github', href: 'https://github.com/Guilleee50/secure-the-box-web' },
+          ],
         },
         {
           name: 'diademoto',
