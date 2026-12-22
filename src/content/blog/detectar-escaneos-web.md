@@ -148,7 +148,7 @@ Lo dejo escrito ahora, que es cuando se piensa bien:
 | | Antes | Ahora |
 |---|---|---|
 | Alertas de seguridad sobre las webs | Ninguna | 1, solo si se sirve algo sensible |
-| Avisos con el historial de 29 días | — | 20 por culpa de `/beta`; con el arreglo, 0 |
+| Avisos con el historial de 29 días | — | 18 por culpa de `/beta`; con el arreglo, 0 |
 | Tiempo hasta detectarlo | Nunca | 26 s en la prueba |
 | `/beta` sin invitación | `200` a cualquier ruta | `401`, con la misma página |
 | Escaneos | Sin mirar | Medidos, sin avisos |
