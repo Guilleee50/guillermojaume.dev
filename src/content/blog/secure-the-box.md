@@ -1,6 +1,6 @@
 ---
 title: "Secure the Box: una plataforma para entrenar la defensa, y cómo me la salté"
-description: "Mi proyecto final de ciberseguridad: máquinas vulnerables que hay que asegurar, FLAGS firmadas con HMAC y un ranking. Siete meses después la he atacado yo mismo y he encontrado seis fallos."
+description: "Mi proyecto final de ciberseguridad: máquinas vulnerables que hay que asegurar, FLAGS firmadas con HMAC y un ranking. Siete meses después la he atacado yo mismo, he encontrado siete fallos y he arreglado seis."
 date: 2026-12-22T12:00:00Z
 image: ../../assets/blog/secure-the-box.png
 imageAlt: "Terminal con las pruebas: una FLAG con la firma falsa recibe 400, una FLAG fácil cobrada como difícil da 300 puntos, la API antigua da 300 puntos sin FLAG y cinco fallos de login bloquean a todos"
@@ -8,6 +8,8 @@ tags: [seguridad, docker]
 lang: es
 draft: false
 ---
+
+> **Actualización:** los arreglos ya están [en el repositorio](https://github.com/Guilleee50/secure-the-box-web/pull/54), con un test por cada ataque. Por el camino apareció [un séptimo fallo](#7-el-que-apareció-al-arreglar-los-demás).
 
 La mayoría de plataformas de retos de ciberseguridad enseñan a atacar: entras en una máquina y te llevas la bandera. **Secure the Box** va al revés. Te da una máquina mal configurada y la bandera es tuya cuando la has **asegurado**.
 
@@ -62,7 +64,7 @@ Otra persona, la misma FLAG:   400  Esta FLAG ya ha sido canjeada
 
 Todo bien. Y ahora, los casos en los que no pensé.
 
-## Seis formas de romperla
+## Siete formas de romperla
 
 ### 1. La clave estaba en manos del jugador
 
@@ -118,16 +120,24 @@ La caducidad comprobaba que la FLAG no tuviera más de 30 minutos. Una con fecha
 
 La protección contra la fuerza bruta servía para dejar sin entrar a todos los usuarios durante una hora.
 
-De paso vi que mi README decía que la verificación en dos pasos era obligatoria. No lo es: cada usuario decide si la activa. Eso no es un fallo del código, pero sí de la documentación, y en seguridad importa igual.
+De paso vi que mi README decía que la verificación en dos pasos era obligatoria. No lo es: cada usuario decide si la activa. Eso no es un fallo del código, pero sí de la documentación, y en seguridad importa igual. Ya está corregido.
 
-## Cómo lo arreglaría
+### 7. El que apareció al arreglar los demás
 
-Cuatro de los seis son cambios pequeños. Retirar el endpoint antiguo es borrarlo. Los otros tres los probé en una copia, repitiendo los mismos ataques:
+Al corregir el bloqueo del login miré qué otras partes dependían de la IP. El límite de 25 peticiones al día también, y con el problema contrario. Sin configurar cuántos proxies hay delante, Django REST Framework identifica a cada visitante por la cabecera `X-Forwarded-For` **entera**, y el principio de esa cabecera lo escribe quien hace la petición.
+
+Bastaba con inventarse una IP distinta cada vez para que el contador no llegara nunca a 25.
+
+## Cómo lo he arreglado
+
+[Los arreglos](https://github.com/Guilleee50/secure-the-box-web/pull/54) vienen con 16 tests, y **7 de ellos reproducen ataques que funcionaban** contra el código original. Ahora pasan todos.
+
+Retirar la API antigua fue borrarla, porque la aplicación ya no la usaba. Los fallos de las FLAGS eran pocas líneas:
 
 ```python
 # 3. La máquina firmada tiene que ser la que se registra
 if token.split('-')[1] != maquina_slug:
-    return Response({'message': 'La FLAG es de otra máquina'}, status=400)
+    return Response({'message': 'FLAG inválida: es de otra máquina'}, status=400)
 
 # 5. Ni caducada ni del futuro (con un minuto de margen entre relojes)
 edad = (timezone.now() - creada_en).total_seconds()
@@ -139,12 +149,23 @@ limite = timezone.now() - timedelta(minutes=Flag.FLAG_TTL_MINUTOS)
 Flag.objects.filter(maquina=maquina, usada=False, creada_en__gte=limite)
 ```
 
-El bloqueo de login necesita dos cosas: contar por **usuario e IP juntos**, que ya evita que uno deje fuera al resto, y leer la IP real que pasa nginx, sin aceptar la que diga el cliente.
+El login y el límite de peticiones comparten solución: saber **cuántos proxies de confianza hay delante** y contar desde el final de `X-Forwarded-For`. Cada proxy añade una IP al final, así que esa parte no la puede falsear el cliente:
 
-El primero es distinto, porque no es un error de una línea sino de diseño. Mientras la comprobación se haga en el ordenador del jugador, el servidor se está fiando de él. Veo dos salidas:
+```python
+ips = [ip.strip() for ip in cabecera.split(',')]
+return ips[-min(settings.NUM_PROXIES, len(ips))]
+```
+
+Además, el login ahora cuenta los fallos por **usuario e IP juntos**, y la web no arranca si falta la clave de firma. Antes usaba una por defecto que estaba a la vista en el código.
+
+### Lo que no he arreglado
+
+La clave en el ordenador del jugador no es un error de una línea, sino de diseño. Mientras la comprobación se haga allí, el servidor se está fiando de él. Veo dos salidas:
 
 - **Mover la comprobación al servidor**: las máquinas viven allí, el jugador entra por SSH y es el servidor quien audita y da los puntos. Es lo correcto, pero hay que alojar y aislar máquinas vulnerables ajenas.
 - **Aceptarlo y decirlo**: para practicar en casa o en clase, un ranking basado en la confianza puede bastar. Lo que no vale es presentarlo como infalsificable.
+
+De momento he elegido la segunda, y el README lo explica. También queda una molestia: mientras una FLAG está pendiente, nadie más puede registrar otra de la misma máquina. Antes era para siempre; ahora, 30 minutos como mucho.
 
 ## Lo que aprendí por el camino
 
@@ -152,19 +173,22 @@ El primero es distinto, porque no es un error de una línea sino de diseño. Mie
 - **Hay que usar el dato firmado**, no una copia que llega al lado sin firmar.
 - **Lo antiguo también es superficie de ataque.** Un sistema nuevo no protege nada si el viejo sigue respondiendo.
 - **Una protección mal configurada puede ser el ataque.** El bloqueo por IP detrás de un proxy es el ejemplo perfecto.
-- **Probé que funcionara, no que resistiera.** El proyecto no tenía tests automáticos. Los casos de este post son justo los que debería haber escrito.
+- **Probé que funcionara, no que resistiera.** El proyecto no tenía tests automáticos. Los casos de este post son justo los que debería haber escrito, y ahora están en el repositorio.
+- **Un fallo suele tener hermanos.** Buscar qué más dependía de la IP del cliente destapó el séptimo.
 - **Volver a leer código propio meses después enseña mucho.** Es la revisión más barata que hay.
 
 ## Cómo queda
 
-| | En la entrega | Cómo lo arreglaría |
+| | En la entrega | Ahora |
 |---|---|---|
-| Firma falsa, caducada o repetida | Rechazada | Igual |
-| Clave de firma | En la aplicación del jugador | Comprobar en el servidor |
-| API antigua | Da puntos sin FLAG | Retirarla |
-| FLAG fácil registrada como difícil | +300 puntos | `400`, probado |
-| FLAG sin canjear | Bloquea la máquina para todos | Deja de contar a los 30 min, probado |
-| FLAG con fecha futura | Aceptada | `400`, probado |
-| 5 fallos de login detrás del proxy | Bloquean a todos | Bloqueo por usuario e IP, probado |
+| Firma falsa, caducada o repetida | Rechazada | Igual, con tests |
+| Clave de firma | En la aplicación del jugador | Igual: límite conocido y documentado |
+| API antigua | Da puntos sin FLAG | Retirada |
+| FLAG fácil registrada como difícil | +300 puntos | `400` |
+| FLAG sin canjear | Bloquea la máquina para siempre | 30 minutos como mucho |
+| FLAG con fecha futura | Aceptada | `400` |
+| 5 fallos de login detrás del proxy | Bloquean a todos | Solo a ese usuario desde esa IP |
+| Límite de peticiones | Se salta inventando la IP | `429` en la petición 26 |
+| Tests | 0 | 16 |
 
-Lo siguiente: llevar estos arreglos al repositorio, con cada ataque convertido en un test.
+Lo siguiente: un caso de detección en mi servidor, del log a la alerta.
